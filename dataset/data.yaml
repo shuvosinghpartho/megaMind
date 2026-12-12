@@ -1,0 +1,8 @@
+# YOLOv10 Dataset Configuration for Semantic Icon Recognition
+path: dataset
+train: images/train
+val: images/val
+test: images/test
+
+nc: 100
+names: ['anchor', 'archive', 'arrow-right', 'bar-chart', 'battery', 'bell', 'bluetooth', 'book', 'bookmark', 'briefcase', 'brightness', 'brush', 'building', 'cake', 'calendar', 'camera', 'cart', 'check', 'circle', 'close', 'cloud', 'code', 'compass', 'contrast', 'cookie', 'crop', 'dashboard', 'delete', 'diamond', 'dice', 'download', 'edit', 'error', 'eye', 'eye-off', 'file', 'filter', 'flag', 'folder', 'folder-open', 'ghost', 'group', 'headphones', 'heart', 'help', 'hexagon', 'home', 'hourglass', 'image', 'key', 'keyboard', 'link', 'loader', 'lock', 'mail', 'man', 'map', 'maximize', 'menu', 'message', 'minimize', 'music', 'navigation', 'pause', 'pause-circle', 'pentagon', 'phone', 'picture-in-picture', 'pie-chart', 'play-circle', 'plug', 'qr-code', 'radar', 'radio', 'receipt', 'refresh', 'rocket', 'save', 'search', 'send', 'settings', 'share', 'shield', 'slideshow', 'square', 'star', 'star-half', 'store', 'terminal', 'timer', 'tv', 'umbrella', 'upload', 'user', 'volume', 'volume-mute', 'wallet', 'wifi', 'zoom-in', 'zoom-out']
