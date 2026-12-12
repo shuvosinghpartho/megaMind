@@ -175,6 +175,46 @@ function copyActiveCode() {
   gap: 12px;
 }
 
+@media (max-width: 640px) {
+  .terminal-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .top-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+  }
+  .window-dots {
+    display: none;
+  }
+  .seg {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .seg button {
+    flex: 1;
+    justify-content: center;
+    padding: 0 8px;
+    font-size: 11px;
+    min-height: 32px;
+  }
+  .terminal-card .btn--nav {
+    width: 100%;
+    justify-content: center;
+  }
+  .terminal-body {
+    padding: var(--space-md) !important;
+  }
+  .code-editor {
+    font-size: 11.5px !important;
+  }
+}
+
 .top-left {
   display: flex;
   align-items: center;

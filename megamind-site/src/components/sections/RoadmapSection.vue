@@ -116,6 +116,12 @@ const phases = [
   transition: transform var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
 }
 
+@media (max-width: 640px) {
+  .roadmap-card {
+    padding: var(--space-md);
+  }
+}
+
 .roadmap-card::before {
   content: '';
   position: absolute;

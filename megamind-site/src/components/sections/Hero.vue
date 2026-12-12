@@ -382,11 +382,22 @@ const stageInsights: Record<number, { tag: string; label: string; brief: string 
   border: var(--rule-hair) solid var(--color-rule);
   padding: 4px 12px;
   border-radius: var(--radius-pill);
+  max-width: 100%;
 }
 
 @media (max-width: 1080px) {
   .hero-status-pill {
     align-self: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-status-pill {
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 }
 
@@ -416,6 +427,13 @@ const stageInsights: Record<number, { tag: string; label: string; brief: string 
   word-break: break-word;
 }
 
+@media (max-width: 640px) {
+  .hero-headline {
+    font-size: clamp(1.85rem, 6.8vw, 2.35rem);
+    line-height: 1.12;
+  }
+}
+
 .gradient-text {
   color: var(--color-cool);
 }
@@ -439,6 +457,21 @@ const stageInsights: Record<number, { tag: string; label: string; brief: string 
 @media (max-width: 1080px) {
   .hero-actions-row {
     justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-actions-row {
+    width: 100%;
+    gap: 10px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-btn-primary,
+  .hero-btn-secondary {
+    width: 100%;
+    justify-content: center;
+    box-sizing: border-box;
   }
 }
 
@@ -589,6 +622,25 @@ const stageInsights: Record<number, { tag: string; label: string; brief: string 
   }
 }
 
+@media (max-width: 480px) {
+  .hero-cli-row {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .hero-cmd-snippet {
+    width: 100%;
+    justify-content: space-between;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+  }
+  .hero-github-pill {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 .hero-cmd-snippet {
   display: flex;
   align-items: center;
@@ -667,6 +719,23 @@ const stageInsights: Record<number, { tag: string; label: string; brief: string 
     margin: 0 auto;
     flex-wrap: wrap;
     justify-content: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-telemetry-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 10px 14px;
+    box-sizing: border-box;
+  }
+  .tele-sep {
+    display: none;
+  }
+  .tele-item {
+    justify-content: flex-start;
   }
 }
 
@@ -987,6 +1056,14 @@ const stageInsights: Record<number, { tag: string; label: string; brief: string 
   border: var(--rule-hair) solid var(--color-rule);
   font-size: var(--text-xs);
   line-height: 1.45;
+}
+
+@media (max-width: 540px) {
+  .hud-narrative-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
 }
 
 .hud-stage-badge {

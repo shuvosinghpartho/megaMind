@@ -1,379 +1,149 @@
-/* Hallmark · theme: Console · genre: modern-minimal · v2.0.0 */
+/* MEGAMIND · base styles v4 */
 @import './tokens.css';
 @import 'tailwindcss';
 
-*, *::before, *::after {
-  box-sizing: border-box;
-}
-
-html, body {
-  overflow-x: clip;
-}
-
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 72px;
   scrollbar-color: var(--color-rule-2) var(--color-paper);
-  scroll-padding-top: 80px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-
+html { background: var(--color-paper); }
 body {
   margin: 0;
-  padding: 0;
-  background-color: var(--color-paper);
+  background: transparent;
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: var(--text-md);
-  line-height: 1.55;
+  line-height: 1.6;
   caret-color: var(--color-accent);
-  transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
 }
 
-/* Headings: Host Grotesk 500, calm, sentence case, never artificial tracking */
-h1, h2, h3, h4, h5, h6, .font-display {
-  font-family: var(--font-display);
-  font-weight: var(--display-weight, 500);
-  letter-spacing: var(--tracking-display);
-  line-height: 1.05;
+h1, h2, h3, h4 {
+  margin: 0;
   color: var(--color-ink);
+  font-weight: 500;
+  line-height: 1.25;
+  text-wrap: balance;
   overflow-wrap: break-word;
   min-width: 0;
 }
+h1, h2 { font-family: var(--font-serif); font-weight: 400; letter-spacing: var(--tracking-display); }
+h1 { font-size: var(--text-display); line-height: 1.04; }
+h2 { font-size: var(--text-section); line-height: 1.12; }
+h3 { font-family: var(--font-display); font-size: var(--text-title); }
+.font-display { font-family: var(--font-display); }
 
-h1 {
-  font-size: var(--text-display);
-}
+p { margin: 0; text-wrap: pretty; }
+p:not([class]) { max-width: 68ch; color: var(--color-muted); }
 
-h2 {
-  font-size: var(--text-section);
-}
-
-h3 {
-  font-size: var(--text-title);
-  line-height: 1.2;
-}
-
-.lead {
-  font-size: var(--text-lead);
-  line-height: 1.45;
-  color: var(--color-ink-2);
-}
-
-p {
-  margin: 0;
-  text-wrap: pretty;
-}
-
-p:not([class]) {
-  max-width: 68ch;
-  color: var(--color-muted);
-}
-
-/* Code & Measured Figures: Atkinson Hyperlegible Mono with tabular numbers and slashed zero */
 code, pre, .font-mono, .measured {
-  font-family: var(--font-outlier);
-  font-variant-numeric: tabular-nums slashed-zero;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-.measured {
-  font-size: var(--text-sm);
-  color: var(--color-cool);
-}
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+::selection { background: color-mix(in oklab, var(--color-accent) 24%, transparent); }
 
-.reading {
-  font-family: var(--font-outlier);
-  font-size: var(--text-display-s);
-  font-weight: 400;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  color: var(--color-ink);
-  font-variant-numeric: tabular-nums slashed-zero;
-}
+/* Layout */
+.wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 40px); }
+.section { padding-block: clamp(64px, 9vh, 112px); position: relative; }
+.section--alt { background: var(--section-alt); border-block: 1px solid var(--color-rule); }
+.sec-head { max-width: 640px; margin-bottom: 48px; }
+.sec-head .sec-sub { margin-top: 16px; font-size: var(--text-lead); color: var(--color-muted); }
+.split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 48px; align-items: start; }
+.split > .sec-head { margin-bottom: 0; }
+@media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 
-/* Focus Visible */
-:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
-}
-
-/* Selection */
-::selection {
-  background: color-mix(in oklab, var(--color-accent) 25%, transparent);
-}
-
-/* Hallmark Section Canvas & Spacing Discipline */
-.section-container,
-.section {
-  width: 100%;
-  max-width: var(--container, 1360px);
-  margin-inline: auto;
-  padding-inline: clamp(1.25rem, 3.5vw, 3rem);
-  padding-block: clamp(4.5rem, 9vh, 8rem);
-  box-sizing: border-box;
-  position: relative;
-}
-
-.section-header {
-  margin-bottom: clamp(2rem, 4vh, 3.5rem);
-  max-width: 60ch;
-}
-
-.section-header.text-center {
-  text-align: center;
-  margin-inline: auto;
-  max-width: 72ch;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.section-header.text-center .section-desc {
-  margin-inline: auto;
-}
-
-.section-title {
-  font-family: var(--font-display);
-  font-size: var(--text-section);
-  font-weight: 500;
-  letter-spacing: var(--tracking-display);
-  line-height: 1.06;
-  color: var(--color-ink);
-  margin-bottom: var(--space-sm);
-  text-wrap: balance;
-}
-
-.section-desc {
-  font-family: var(--font-display);
-  font-size: var(--text-lead);
-  line-height: 1.5;
-  color: var(--color-muted);
-  max-width: 65ch;
-  text-wrap: pretty;
-}
-
-/* Hallmark Section Badges */
-.console-badge,
-.bento-badge,
-.dev-badge,
-.benchmark-badge,
-.roadmap-badge,
-.faq-badge,
-.download-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 12px;
-  border-radius: var(--radius-pill);
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  background: var(--color-cool-soft);
-  color: var(--color-cool);
-  border: var(--rule-hair) solid color-mix(in oklch, var(--color-cool) 35%, transparent);
-  margin-bottom: var(--space-sm);
-  transition: transform var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
-}
-
-.console-badge:hover,
-.bento-badge:hover,
-.dev-badge:hover,
-.benchmark-badge:hover,
-.roadmap-badge:hover,
-.faq-badge:hover,
-.download-badge:hover {
-  transform: translateY(-1px);
-  border-color: var(--color-cool);
-  box-shadow: 0 0 14px -3px color-mix(in oklch, var(--color-cool) 40%, transparent);
-}
-
-.badge-dot,
-.beacon {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-cool);
-  box-shadow: 0 0 8px var(--color-cool);
-  position: relative;
-  display: inline-block;
-  flex-shrink: 0;
-}
-
-.badge-dot::after,
-.beacon::after {
-  content: '';
-  position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  border: 1.5px solid var(--color-cool);
-  animation: badge-sonar 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-@keyframes badge-sonar {
-  0% {
-    transform: scale(0.8);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-
-/* Container */
-.container {
-  width: 100%;
-  max-width: 1360px;
-  margin-inline: auto;
-  padding-inline: var(--space-lg);
-  box-sizing: border-box;
-}
-
-/* Hallmark Hairline Panels Surface:
- * Panels that sit together are cut from one graphite surface divided by 1px rules
- */
-.panels {
-  display: grid;
-  gap: var(--rule-hair);
-  background: var(--color-rule);
-  border: var(--rule-hair) solid var(--color-rule);
-  border-radius: var(--radius-card);
-  overflow: hidden;
-}
-
-.panels > * {
-  background: var(--color-paper-2);
-}
-
-/* Console Control Buttons */
+/* Buttons */
 .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-xs);
-  border: var(--rule-hair) solid var(--color-rule-2);
-  border-radius: var(--radius-pill);
-  padding: 10px 18px;
-  background: var(--color-paper-2);
-  color: var(--color-ink);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 40px; padding: 0 16px;
+  border: 1px solid var(--color-rule-2); border-radius: var(--radius-pill);
+  background: var(--color-paper-3); color: var(--color-ink);
+  font: 500 var(--text-sm)/1 var(--font-display);
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.btn:hover { background: var(--color-paper-2); }
+.btn:active { transform: scale(0.98); }
+.btn--primary { background: var(--btn-bg); border-color: var(--btn-bg); color: var(--btn-ink); }
+.btn--primary:hover { background: color-mix(in oklab, var(--btn-bg) 88%, var(--color-paper)); }
+.btn--secondary { background: transparent; }
+.btn--lg { height: 48px; padding: 0 20px; font-size: var(--text-md); }
+
+/* Surfaces */
+.card { background: var(--color-paper-3); border: 1px solid var(--color-rule); border-radius: var(--radius-card); }
+
+/* Signature: the reference count on a reused skill */
+.ref {
+  display: inline-block; padding: 0 6px;
+  font: 500 0.75rem/18px var(--font-mono);
+  border: 1px solid color-mix(in oklab, var(--color-accent) 45%, transparent);
+  border-bottom-width: 2px; border-radius: 5px;
+  color: var(--color-accent); background: var(--color-accent-soft);
 }
 
-.btn:hover {
-  background: var(--color-paper-3);
-  border-color: var(--color-accent);
+/* One entrance on load */
+@media (prefers-reduced-motion: no-preference) {
+  .enter { animation: enter 440ms var(--ease-out) both; }
+  .enter-2 { animation-delay: 60ms; }
+  .enter-3 { animation-delay: 120ms; }
 }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
-/* Primary Action: Amber Fill with Dark Ink */
-.btn--primary {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-accent-ink);
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: var(--color-paper); }
+::-webkit-scrollbar-thumb { background: var(--color-rule-2); border-radius: 6px; }
+
+/* ── Cozy atmosphere: lamp light, dusk corner, paper grain ── */
+body::before, body::after { content: ''; position: fixed; inset: 0; pointer-events: none; }
+body::before {
+  z-index: -1;
+  background:
+    radial-gradient(60vw 55vh at 88% -5%, var(--lamp), transparent 70%),
+    radial-gradient(55vw 50vh at -10% 55%, var(--lamp), transparent 70%),
+    radial-gradient(70vw 60vh at 0% 105%, var(--dusk), transparent 70%),
+    radial-gradient(140% 100% at 50% 40%, transparent 60%, var(--dusk));
 }
-
-.btn--primary:hover {
-  background: color-mix(in oklch, var(--color-accent) 90%, white);
-  border-color: color-mix(in oklch, var(--color-accent) 90%, white);
+body::after {
+  z-index: 60; opacity: var(--grain); mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+body { isolation: isolate; }
 
-/* Secondary Action: Hairline Outline */
-.btn--secondary {
-  background: transparent;
-  border-color: var(--color-rule-2);
-  color: var(--color-ink);
+/* ── Lantern: warm light follows the pointer over surfaces ── */
+.card, .lantern { position: relative; }
+.card::after, .lantern::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--lamp), transparent 70%);
+  transition: opacity 300ms var(--ease-out);
 }
+@media (hover: hover) { .card:hover::after, .lantern:hover::after { opacity: 0.75; } }
 
-.btn--secondary:hover {
-  background: var(--color-paper-2);
-  border-color: var(--color-cool);
+/* ── Scroll reveal ── */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: var(--reveal-delay, 0ms); }
+.reveal.is-in { opacity: 1; transform: none; }
+
+/* Buttons lift a little and catch the light */
+.btn { position: relative; overflow: hidden; }
+.btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.btn:active { transform: translateY(0) scale(0.98); }
+.btn--primary::before {
+  content: ''; position: absolute; inset: 0; transform: translateX(-120%);
+  background: linear-gradient(105deg, transparent 35%, rgb(255 226 180 / 0.35) 50%, transparent 65%);
+  transition: transform 700ms var(--ease-out);
 }
+.btn--primary:hover::before { transform: translateX(120%); }
 
-/* Console Chips & Badges */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: 4px;
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  border: var(--rule-hair) solid var(--color-rule);
-  background: var(--color-paper-3);
-  color: var(--color-muted);
-}
+/* Theme switch spreads from the toggle like a lamp being lit */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
-.chip--amber {
-  border-color: color-mix(in oklch, var(--color-accent) 40%, transparent);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-
-.chip--cool {
-  border-color: color-mix(in oklch, var(--color-cool) 40%, transparent);
-  background: var(--color-cool-soft);
-  color: var(--color-cool);
-}
-
-.chip--ok {
-  border-color: color-mix(in oklch, var(--color-ok) 40%, transparent);
-  background: var(--color-ok-soft);
-  color: var(--color-ok);
-}
-
-.chip--bad {
-  border-color: color-mix(in oklch, var(--color-bad) 40%, transparent);
-  background: var(--color-bad-soft);
-  color: var(--color-bad);
-}
-
-/* Diffs & Audit Rows */
-.row--minus {
-  background: var(--color-bad-soft);
-  color: var(--color-bad);
-}
-
-.row--plus {
-  background: var(--color-ok-soft);
-  color: var(--color-ok);
-}
-
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--color-paper);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--color-rule-2);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-muted);
-}
-
-/* Clean Hairline Utilities */
-.hairline-border {
-  border: var(--rule-hair) solid var(--color-rule);
-}
-
-.hairline-b {
-  border-bottom: var(--rule-hair) solid var(--color-rule);
-}
-
-.hairline-t {
-  border-top: var(--rule-hair) solid var(--color-rule);
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

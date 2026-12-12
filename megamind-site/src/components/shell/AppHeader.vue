@@ -229,6 +229,13 @@ onUnmounted(() => {
   }
 }
 
+@media (max-width: 480px) {
+  .navbar-wrapper {
+    top: 4px;
+    padding: 0 6px;
+  }
+}
+
 /* Hallmark Console Capsule Navigation */
 .navbar-capsule {
   max-width: 1240px;
@@ -246,6 +253,14 @@ onUnmounted(() => {
   border: var(--rule-hair) solid var(--color-rule);
   box-shadow: none;
   transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+}
+
+@media (max-width: 480px) {
+  .navbar-capsule {
+    height: 48px;
+    padding: 3px 6px 3px 10px;
+    gap: 6px;
+  }
 }
 
 [data-theme="light"] .navbar-capsule {
@@ -529,6 +544,21 @@ onUnmounted(() => {
   box-shadow: none;
   transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
   white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .get-megamind-cta {
+    padding: 6px 11px;
+    font-size: 0.78rem;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 360px) {
+  .get-megamind-cta {
+    padding: 5px 8px;
+    font-size: 0.74rem;
+  }
 }
 
 .get-megamind-cta:hover {

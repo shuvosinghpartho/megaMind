@@ -85,6 +85,12 @@ function scrollToTop() {
   box-sizing: border-box;
 }
 
+@media (max-width: 860px) {
+  .app-footer {
+    padding-bottom: calc(max(60px, env(safe-area-inset-bottom)) + 2.5rem);
+  }
+}
+
 .footer-inner {
   max-width: 1240px;
   margin: 0 auto;
@@ -191,6 +197,18 @@ function scrollToTop() {
   gap: 1.5rem;
   padding-top: 0.5rem;
   box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .bottom-right {
+    width: 100%;
+    justify-content: space-between;
+  }
 }
 
 .bottom-left {

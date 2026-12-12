@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, watch, onMounted, onUnmounted } from 'vue'
+import { nextTick, ref, watch, onMounted, onUnmounted } from 'vue'
+import { Search } from 'lucide-vue-next'
 import { useCommandPaletteStore } from '@/stores/commandPalette'
 import { useThemeStore } from '@/stores/theme'
 import { useDownloadModalStore } from '@/stores/downloadModal'
@@ -18,6 +19,10 @@ interface Command {
 }
 
 function scrollToSection(id: string) {
+  if (!document.getElementById(id)) {
+    window.location.href = `/#${id}`
+    return
+  }
   const el = document.getElementById(id)
   if (el) {
     el.scrollIntoView({ behavior: 'smooth' })
@@ -31,7 +36,7 @@ const commands: Command[] = [
   // Actions
   {
     id: 'download',
-    label: 'Download MEGAMIND Native App (macOS, Windows, Linux, CLI)',
+    label: 'Download MEGAMIND',
     category: 'Action',
     action: () => {
       store.close()
@@ -40,7 +45,7 @@ const commands: Command[] = [
   },
   {
     id: 'theme',
-    label: 'Toggle Theme (Dark / Light)',
+    label: 'Switch light or dark theme',
     category: 'Action',
     action: () => {
       themeStore.setTheme(themeStore.resolvedTheme === 'dark' ? 'light' : 'dark')
@@ -49,7 +54,7 @@ const commands: Command[] = [
   },
   {
     id: 'repo',
-    label: 'Open GitHub Repository (shuvosinghpartho/megaMind)',
+    label: 'Open GitHub repository',
     category: 'Action',
     action: () => {
       window.open(siteConfig.repoUrl, '_blank')
@@ -57,23 +62,52 @@ const commands: Command[] = [
     },
   },
   // Sections
-  { id: 'sec-hero', label: 'Jump to: Hero & 3D Brain Visualizer', category: 'Section', action: () => scrollToSection('hero') },
-  { id: 'sec-console', label: 'Jump to: Interactive Simulation Studio', category: 'Section', action: () => scrollToSection('interactive-console') },
-  { id: 'sec-features', label: 'Jump to: Core Breakthroughs Bento Grid', category: 'Section', action: () => scrollToSection('features') },
-  { id: 'sec-layers', label: 'Jump to: 6 Bio-Inspired Engine Layers', category: 'Section', action: () => scrollToSection('layers') },
-  { id: 'sec-compare', label: 'Jump to: Measured Benchmark Comparison', category: 'Section', action: () => scrollToSection('compare') },
-  { id: 'sec-dev', label: 'Jump to: Developer SDK & Terminal', category: 'Section', action: () => scrollToSection('developer') },
-  { id: 'sec-roadmap', label: 'Jump to: Development Roadmap', category: 'Section', action: () => scrollToSection('roadmap') },
-  { id: 'sec-get', label: 'Jump to: Download Hub (Get MegaMind)', category: 'Section', action: () => scrollToSection('get') },
-  { id: 'sec-faq', label: 'Jump to: FAQ & BibTeX Academic Citation', category: 'Section', action: () => scrollToSection('faq') },
+  { id: 'sec-hero', label: 'Top', category: 'Section', action: () => scrollToSection('hero') },
+  { id: 'sec-how', label: 'How it works', category: 'Section', action: () => scrollToSection('how') },
+  { id: 'sec-features', label: 'Features', category: 'Section', action: () => scrollToSection('features') },
+  { id: 'sec-results', label: 'Results & comparison', category: 'Section', action: () => scrollToSection('results') },
+  { id: 'sec-usecases', label: 'Use cases', category: 'Section', action: () => scrollToSection('usecases') },
+  { id: 'sec-pricing', label: 'Pricing', category: 'Section', action: () => scrollToSection('pricing') },
+  { id: 'sec-faq', label: 'FAQ', category: 'Section', action: () => scrollToSection('faq') },
+  { id: 'sec-contact', label: 'Contact / Request access', category: 'Section', action: () => scrollToSection('contact') },
 ]
 
 const filtered = ref(commands)
+const selected = ref(0)
+const input = ref<HTMLInputElement | null>(null)
+let opener: HTMLElement | null = null
 
 watch(query, (q) => {
   const lq = q.toLowerCase()
   filtered.value = commands.filter((c) => c.label.toLowerCase().includes(lq))
+  selected.value = 0
 })
+
+watch(() => store.open, async (open) => {
+  if (!open) {
+    opener?.focus()
+    return
+  }
+  opener = document.activeElement as HTMLElement | null
+  query.value = ''
+  selected.value = 0
+  await nextTick()
+  input.value?.focus()
+})
+
+function onInputKey(e: KeyboardEvent) {
+  const n = filtered.value.length
+  if (e.key === 'Tab') e.preventDefault()
+  if (!n) return
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault()
+    selected.value = (selected.value + (e.key === 'ArrowDown' ? 1 : n - 1)) % n
+    nextTick(() => document.getElementById(`cmd-${filtered.value[selected.value]?.id}`)?.scrollIntoView({ block: 'nearest' }))
+  } else if (e.key === 'Enter') {
+    e.preventDefault()
+    filtered.value[selected.value]?.action()
+  }
+}
 
 function onKeydown(e: KeyboardEvent) {
   if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -89,29 +123,27 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 
 <template>
   <Teleport to="body">
-    <div v-if="store.open" class="palette-overlay" @click.self="store.close()">
-      <div class="palette-dialog" role="dialog" aria-modal="true" aria-label="Command palette">
-        <div class="input-wrap">
-          <span class="search-icon">🔍</span>
+    <div v-if="store.open" class="overlay" @click.self="store.close()">
+      <div class="dialog" role="dialog" aria-modal="true" aria-label="Command palette">
+        <div class="search">
+          <Search :size="16" :stroke-width="1.5" />
           <input
-            v-model="query"
-            class="palette-input"
-            placeholder="Search sections or actions... (Esc to exit)"
-            autofocus
+            ref="input" v-model="query" placeholder="Search" aria-label="Search commands"
+            role="combobox" aria-expanded="true" aria-controls="cmd-list"
+            :aria-activedescendant="filtered[selected] ? `cmd-${filtered[selected]!.id}` : undefined"
+            @keydown="onInputKey"
           />
+          <kbd>esc</kbd>
         </div>
-
-        <ul class="palette-list">
+        <ul id="cmd-list" role="listbox">
           <li
-            v-for="cmd in filtered"
-            :key="cmd.id"
-            class="palette-item"
-            @click="cmd.action()"
+            v-for="(cmd, i) in filtered" :id="`cmd-${cmd.id}`" :key="cmd.id" role="option"
+            :aria-selected="i === selected" @mousemove="selected = i" @click="cmd.action()"
           >
-            <span class="cmd-label">{{ cmd.label }}</span>
-            <span class="cmd-cat">{{ cmd.category }}</span>
+            <span>{{ cmd.label }}</span>
+            <small>{{ cmd.category }}</small>
           </li>
-          <li v-if="filtered.length === 0" class="palette-empty">No matching commands found</li>
+          <li v-if="filtered.length === 0" class="empty">Nothing matches</li>
         </ul>
       </div>
     </div>
@@ -119,88 +151,15 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 </template>
 
 <style scoped>
-.palette-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(8px);
-  z-index: 999999;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 14vh;
-}
-
-.palette-dialog {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  width: min(580px, 92vw);
-  overflow: hidden;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
-}
-
-.input-wrap {
-  display: flex;
-  align-items: center;
-  padding: 0 var(--space-4);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-2);
-}
-
-.search-icon {
-  font-size: 0.95rem;
-  opacity: 0.6;
-}
-
-.palette-input {
-  width: 100%;
-  background: none;
-  border: none;
-  padding: var(--space-4) var(--space-3);
-  font-size: 1rem;
-  color: var(--text);
-  outline: none;
-  font-family: inherit;
-}
-
-.palette-list {
-  list-style: none;
-  padding: var(--space-2) 0;
-  max-height: 380px;
-  overflow-y: auto;
-}
-
-.palette-item {
-  padding: 10px var(--space-5);
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: var(--text);
-  font-size: 0.92rem;
-  transition: background var(--dur-fast);
-}
-
-.palette-item:hover {
-  background: var(--surface-2);
-  color: var(--accent-perception);
-}
-
-.cmd-cat {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
-  color: var(--muted);
-  background: var(--surface);
-  padding: 1px 6px;
-  border-radius: 4px;
-  border: 1px solid var(--border);
-}
-
-.palette-empty {
-  padding: var(--space-6);
-  color: var(--muted);
-  text-align: center;
-  font-size: 0.9rem;
-}
+.overlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: flex-start; justify-content: center; padding: 14vh 16px 16px; background: rgb(20 12 6 / 0.5); }
+.dialog { width: min(560px, 100%); overflow: hidden; background: var(--color-paper-3); border: 1px solid var(--color-rule); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); animation: open 200ms var(--ease-out); }
+@keyframes open { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+.search { display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid var(--color-rule); color: var(--color-muted); }
+input { flex: 1; min-width: 0; padding: 16px 0; background: none; border: 0; outline: 0; font: 400 var(--text-md) var(--font-body); color: var(--color-ink); }
+kbd { font: 400 0.75rem var(--font-mono); padding: 0 6px; border: 1px solid var(--color-rule); border-bottom-width: 2px; border-radius: 5px; }
+ul { list-style: none; margin: 0; padding: 8px; max-height: min(400px, 56vh); overflow-y: auto; }
+li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 12px; border-radius: var(--radius-sm); font-size: var(--text-sm); cursor: pointer; }
+li[aria-selected='true'] { background: var(--color-accent-soft); }
+small { color: var(--color-muted); font-size: var(--text-xs); }
+.empty { justify-content: center; color: var(--color-muted); cursor: default; }
 </style>

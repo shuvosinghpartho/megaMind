@@ -193,6 +193,21 @@ function copyText(text: string, label: string) {
   flex-wrap: wrap;
 }
 
+@media (max-width: 600px) {
+  .cta-banner-card {
+    padding: var(--space-lg) var(--space-md) !important;
+  }
+  .banner-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .banner-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 .btn-arrow {
   display: inline-block;
   margin-left: 6px;

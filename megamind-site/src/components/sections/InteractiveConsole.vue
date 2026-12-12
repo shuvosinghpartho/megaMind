@@ -669,10 +669,37 @@ const sampleClusters = computed(() => [
   gap: 12px;
 }
 
+@media (max-width: 640px) {
+  .console-nav {
+    padding: 10px 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+}
+
 .console-tabs {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .console-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    gap: 6px;
+  }
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 6px 12px;
+    font-size: var(--text-xs);
+  }
+  .console-status-pill {
+    align-self: flex-start;
+  }
 }
 
 .tab-btn {
@@ -886,6 +913,21 @@ const sampleClusters = computed(() => [
   padding: 8px 14px;
   background: var(--color-paper-2);
   border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+@media (max-width: 640px) {
+  .screen-top-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .mock-url-bar {
+    order: 3;
+    width: 100%;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    text-align: center;
+  }
 }
 
 .window-dots {
@@ -1149,6 +1191,18 @@ const sampleClusters = computed(() => [
   flex-direction: column;
   gap: 8px;
   flex: 1;
+}
+
+@media (max-width: 480px) {
+  .table-stream-anchor {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px;
+  }
+  .mock-table-head,
+  .mock-table-row {
+    min-width: 360px;
+  }
 }
 
 .mock-table-head {

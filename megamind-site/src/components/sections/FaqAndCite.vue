@@ -404,6 +404,27 @@ function copyBibtex() {
   gap: 12px;
 }
 
+@media (max-width: 540px) {
+  .cite-terminal-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .cite-terminal-header .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .citation-body {
+    padding: var(--space-md) !important;
+  }
+  .citation-footer-links {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
 .terminal-file-title {
   font-family: var(--font-outlier);
   font-size: var(--text-xs);

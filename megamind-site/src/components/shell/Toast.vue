@@ -23,32 +23,9 @@ const store = useToastStore()
 </template>
 
 <style scoped>
-.toast-container {
-  position: fixed;
-  bottom: var(--space-6);
-  right: var(--space-6);
-  z-index: 9000;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.toast {
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text);
-  font-size: .9rem;
-  cursor: pointer;
-  box-shadow: 0 8px 24px rgba(0,0,0,.3);
-  max-width: 320px;
-}
-
-.toast.success { border-color: var(--accent-growth); }
-.toast.error   { border-color: var(--accent-prune); }
-
-.toast-enter-active, .toast-leave-active { transition: all var(--dur-normal) var(--ease-default); }
-.toast-enter-from { opacity: 0; transform: translateX(100%); }
-.toast-leave-to   { opacity: 0; transform: translateX(100%); }
+.toast-container { position: fixed; right: 16px; bottom: 16px; z-index: 10000; display: flex; flex-direction: column; gap: 8px; }
+.toast { max-width: 320px; padding: 12px 16px; cursor: pointer; font-size: var(--text-sm); background: var(--color-ink); color: var(--color-paper); border-radius: var(--radius-pill); box-shadow: var(--shadow-md); }
+.toast.error { background: var(--color-bad); }
+.toast-enter-active, .toast-leave-active { transition: opacity var(--dur-normal) var(--ease-out), transform var(--dur-normal) var(--ease-out); }
+.toast-enter-from, .toast-leave-to { opacity: 0; transform: translateY(12px); }
 </style>

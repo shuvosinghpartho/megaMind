@@ -64,6 +64,9 @@ const comparisons = [
 
     <!-- Comparison Table Card (Hallmark Panels) -->
     <div class="table-card panels">
+      <div class="mobile-swipe-hint font-mono">
+        <span>← Swipe horizontally to compare all paradigms →</span>
+      </div>
       <div class="table-responsive">
         <table class="benchmark-table">
           <thead>
@@ -130,12 +133,30 @@ const comparisons = [
   box-shadow: 0 12px 32px -10px color-mix(in oklch, var(--color-cool) 20%, transparent);
 }
 
+.mobile-swipe-hint {
+  display: none;
+  padding: 8px 14px;
+  background: var(--color-paper-3);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  font-size: 11px;
+  color: var(--color-cool);
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .mobile-swipe-hint {
+    display: block;
+  }
+}
+
 .table-responsive {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .benchmark-table {
   width: 100%;
+  min-width: 680px;
   border-collapse: collapse;
   text-align: left;
 }

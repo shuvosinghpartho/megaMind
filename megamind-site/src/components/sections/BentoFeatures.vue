@@ -427,6 +427,15 @@ const activeHover = ref<number | null>(null)
   transition: transform var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
 }
 
+@media (max-width: 640px) {
+  .bento-card {
+    padding: var(--space-md);
+  }
+  .bento-card-title {
+    font-size: 1.25rem !important;
+  }
+}
+
 .bento-card::before {
   content: '';
   position: absolute;

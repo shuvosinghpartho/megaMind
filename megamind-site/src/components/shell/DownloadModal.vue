@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { computed, nextTick, ref, watch, onMounted, onUnmounted } from 'vue'
 import { useDownloadModalStore } from '@/stores/downloadModal'
 import { siteConfig } from '@/config/site.config'
 import { useOS } from '@/composables/useOS'
@@ -24,7 +24,6 @@ const autoDetectedPlatform = computed(() => {
   if (os.value === 'macos') {
     return {
       name: 'macOS (Universal / Apple Silicon & Intel)',
-      icon: '🍎',
       ext: '.dmg',
       size: currentRelease.value?.macos?.size || '54.2 MB',
       url: currentRelease.value?.macos?.url || `${siteConfig.repoUrl}/releases`,
@@ -34,7 +33,6 @@ const autoDetectedPlatform = computed(() => {
   } else if (os.value === 'windows') {
     return {
       name: 'Windows 10 / 11 (64-bit Installer)',
-      icon: '🪟',
       ext: '.exe',
       size: currentRelease.value?.windows?.size || '49.8 MB',
       url: currentRelease.value?.windows?.url || `${siteConfig.repoUrl}/releases`,
@@ -44,7 +42,6 @@ const autoDetectedPlatform = computed(() => {
   } else {
     return {
       name: 'Linux (Universal AppImage)',
-      icon: '🐧',
       ext: '.AppImage',
       size: currentRelease.value?.linux?.size || '47.5 MB',
       url: currentRelease.value?.linux?.url || `${siteConfig.repoUrl}/releases`,
@@ -62,6 +59,34 @@ function copyText(text: string, label: string) {
 function launchApp() {
   toastStore.show('Launching MEGAMIND Native Client...', 'info')
   window.location.href = `${siteConfig.deepLinkScheme}launch`
+}
+
+const dialog = ref<HTMLElement | null>(null)
+let opener: HTMLElement | null = null
+
+watch(() => modalStore.isOpen, async (open) => {
+  document.documentElement.style.overflow = open ? 'hidden' : ''
+  if (!open) {
+    opener?.focus()
+    return
+  }
+  opener = document.activeElement as HTMLElement | null
+  activeTab.value = os.value === 'windows' ? 'windows' : os.value === 'linux' ? 'linux' : modalStore.selectedPlatform
+  await nextTick()
+  dialog.value?.focus()
+})
+
+function trapFocus(e: KeyboardEvent) {
+  const items = [...(dialog.value?.querySelectorAll<HTMLElement>('a[href], button') ?? [])]
+  const first = items[0]
+  const last = items[items.length - 1]
+  if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog.value)) {
+    e.preventDefault()
+    last?.focus()
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault()
+    first?.focus()
+  }
 }
 
 function handleKeydown(e: KeyboardEvent) {
@@ -83,12 +108,11 @@ onUnmounted(() => {
   <Teleport to="body">
     <Transition name="fade">
       <div v-if="modalStore.isOpen" class="modal-backdrop" @click="modalStore.closeModal()">
-        <div class="modal-dialog glass-panel" @click.stop>
+        <div ref="dialog" class="modal-dialog" role="dialog" aria-modal="true" aria-label="Download MEGAMIND" tabindex="-1" @click.stop @keydown.tab="trapFocus">
           <!-- Header -->
           <div class="modal-header">
             <div class="header-badge">
-              <span class="pulse-dot"></span>
-              {{ currentRelease?.version }} Production Ready
+              {{ currentRelease?.version }}
             </div>
             <button class="close-btn" aria-label="Close dialog" @click="modalStore.closeModal()">
               ✕
@@ -98,19 +122,18 @@ onUnmounted(() => {
           <!-- Title -->
           <div class="modal-intro">
             <h3 class="modal-title font-display">
-              Get <span class="text-gradient-cyan">MEGAMIND</span> Native App
+              Download MEGAMIND
             </h3>
             <p class="modal-desc">
-              Experience local-first UI automation with bio-inspired continual learning. Zero data leaves your machine.
+              Runs locally, and your recordings stay on your machine
             </p>
           </div>
 
           <!-- Recommended Download Banner -->
           <div class="recommended-card">
             <div class="recommended-meta">
-              <span class="detected-pill">✨ Auto-Detected for your device</span>
+              <span class="detected-pill">Detected for this device</span>
               <div class="rec-title-row">
-                <span class="rec-icon">{{ autoDetectedPlatform.icon }}</span>
                 <div>
                   <h4 class="rec-title">{{ autoDetectedPlatform.name }}</h4>
                   <span class="rec-sub">{{ currentRelease?.version }} · {{ autoDetectedPlatform.size }} · Standalone Bundle</span>
@@ -126,10 +149,9 @@ onUnmounted(() => {
                 @click="toastStore.show('Starting download...', 'info')"
               >
                 <span>Download {{ autoDetectedPlatform.ext }}</span>
-                <span class="btn-arrow">↓</span>
-              </a>
+                              </a>
               <button class="btn-secondary-glass" @click="launchApp">
-                🚀 Open Client
+                Open app
               </button>
             </div>
           </div>
@@ -141,28 +163,28 @@ onUnmounted(() => {
               :class="{ active: activeTab === 'macos' }"
               @click="activeTab = 'macos'"
             >
-              🍎 macOS
+              macOS
             </button>
             <button
               class="tab-btn"
               :class="{ active: activeTab === 'windows' }"
               @click="activeTab = 'windows'"
             >
-              🪟 Windows
+              Windows
             </button>
             <button
               class="tab-btn"
               :class="{ active: activeTab === 'linux' }"
               @click="activeTab = 'linux'"
             >
-              🐧 Linux
+              Linux
             </button>
             <button
               class="tab-btn"
               :class="{ active: activeTab === 'cli' }"
               @click="activeTab = 'cli'"
             >
-              ⚡ CLI / Python
+              CLI / Python
             </button>
           </div>
 
@@ -172,7 +194,6 @@ onUnmounted(() => {
             <div v-if="activeTab === 'macos'" class="tab-content">
               <div class="dl-options-grid">
                 <a :href="currentRelease?.macos?.url" target="_blank" class="dl-option-card">
-                  <div class="option-icon">🍎</div>
                   <div class="option-info">
                     <strong>Apple Silicon & Intel DMG</strong>
                     <span>macOS 12.0+ · {{ currentRelease?.macos?.size }}</span>
@@ -196,7 +217,6 @@ onUnmounted(() => {
             <div v-if="activeTab === 'windows'" class="tab-content">
               <div class="dl-options-grid">
                 <a :href="currentRelease?.windows?.url" target="_blank" class="dl-option-card">
-                  <div class="option-icon">🪟</div>
                   <div class="option-info">
                     <strong>Windows 64-bit Installer</strong>
                     <span>Windows 10/11 · {{ currentRelease?.windows?.size }}</span>
@@ -220,7 +240,6 @@ onUnmounted(() => {
             <div v-if="activeTab === 'linux'" class="tab-content">
               <div class="dl-options-grid">
                 <a :href="currentRelease?.linux?.url" target="_blank" class="dl-option-card">
-                  <div class="option-icon">🐧</div>
                   <div class="option-info">
                     <strong>Universal Linux AppImage</strong>
                     <span>Ubuntu, Fedora, Arch · {{ currentRelease?.linux?.size }}</span>
@@ -267,10 +286,10 @@ onUnmounted(() => {
           <!-- Footer Info -->
           <div class="modal-footer">
             <span class="footer-note">
-              🔒 Open source under {{ siteConfig.license }} · Zero telemetry · Safe for offline enterprise workstations
+              Open source under {{ siteConfig.license }} · Zero telemetry · Safe for offline enterprise workstations
             </span>
             <a :href="siteConfig.repoUrl" target="_blank" class="github-link">
-              GitHub Repository ↗
+              GitHub repository
             </a>
           </div>
         </div>
@@ -280,361 +299,40 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  background: rgba(4, 7, 13, 0.78);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-4);
-}
-
-.modal-dialog {
-  width: 100%;
-  max-width: 680px;
-  background: var(--surface);
-  border: 1px solid var(--border-glow);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), var(--glow-cyan);
-  border-radius: var(--radius-card);
-  padding: var(--space-6);
-  position: relative;
-  overflow: hidden;
-  max-height: 90vh;
-  overflow-y: auto;
-}
-
-[data-theme="light"] .modal-dialog {
-  background: #ffffff;
-  border-color: rgba(2, 132, 199, 0.25);
-  box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.15), var(--glow-cyan);
-}
-
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-4);
-}
-
-.header-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 12px;
-  border-radius: var(--radius-pill);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--cyan);
-  background: rgba(125, 249, 255, 0.1);
-  border: 1px solid rgba(125, 249, 255, 0.25);
-}
-
-.pulse-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--cyan);
-  box-shadow: 0 0 10px var(--cyan);
-  animation: pulse-subtle 2s infinite ease-in-out;
-}
-
-.close-btn {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--muted);
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all var(--dur-fast);
-  font-size: 0.9rem;
-}
-
-.close-btn:hover {
-  color: var(--text-heading);
-  border-color: var(--border-hover);
-  background: var(--surface-3);
-  transform: scale(1.05);
-}
-
-.modal-intro {
-  margin-bottom: var(--space-5);
-}
-
-.modal-title {
-  font-size: 1.85rem;
-  font-weight: 800;
-  margin-bottom: 6px;
-}
-
-.modal-desc {
-  font-size: 0.95rem;
-  color: var(--muted);
-}
-
-/* Recommended Banner Card */
-.recommended-card {
-  background: linear-gradient(135deg, rgba(125, 249, 255, 0.08) 0%, rgba(99, 102, 241, 0.06) 100%);
-  border: 1px solid rgba(125, 249, 255, 0.3);
-  border-radius: var(--radius-card);
-  padding: var(--space-4) var(--space-5);
-  margin-bottom: var(--space-5);
-}
-
-[data-theme="light"] .recommended-card {
-  background: linear-gradient(135deg, rgba(2, 132, 199, 0.06) 0%, rgba(67, 56, 202, 0.04) 100%);
-  border-color: rgba(2, 132, 199, 0.25);
-}
-
-.detected-pill {
-  font-size: 0.76rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--cyan);
-  margin-bottom: 8px;
-  display: block;
-}
-
-.rec-title-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: var(--space-4);
-}
-
-.rec-icon {
-  font-size: 1.8rem;
-}
-
-.rec-title {
-  font-size: 1.15rem;
-  font-weight: 700;
-}
-
-.rec-sub {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.rec-actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.btn-primary-glow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: linear-gradient(135deg, #7df9ff 0%, #00d2ff 100%);
-  color: #07090e;
-  font-weight: 700;
-  padding: 10px 20px;
-  border-radius: var(--radius-sm);
-  text-decoration: none;
-  box-shadow: 0 0 20px rgba(125, 249, 255, 0.4);
-  transition: all var(--dur-normal) var(--ease-default);
-}
-
-.btn-primary-glow:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 0 30px rgba(125, 249, 255, 0.6);
-}
-
-[data-theme="light"] .btn-primary-glow {
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-  color: #ffffff;
-  box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3);
-}
-
-.btn-secondary-glass {
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--text);
-  padding: 10px 16px;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  cursor: pointer;
-  transition: all var(--dur-fast);
-}
-
-.btn-secondary-glass:hover {
-  border-color: var(--border-hover);
-  background: var(--surface-3);
-}
-
-/* Platform Tabs */
-.platform-tabs {
-  display: flex;
-  gap: 8px;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 12px;
-  margin-bottom: var(--space-4);
-  overflow-x: auto;
-}
-
-.tab-btn {
-  background: transparent;
-  border: none;
-  color: var(--muted);
-  font-size: 0.9rem;
-  font-weight: 600;
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-  transition: all var(--dur-fast);
-  white-space: nowrap;
-}
-
-.tab-btn:hover {
-  color: var(--text-heading);
-}
-
-.tab-btn.active {
-  color: var(--cyan);
-  background: rgba(125, 249, 255, 0.1);
-  border: 1px solid rgba(125, 249, 255, 0.25);
-}
-
-/* Options Grid */
-.dl-options-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: var(--space-4);
-}
-
-.dl-option-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 12px 16px;
-  text-decoration: none;
-  color: inherit;
-  transition: all var(--dur-fast);
-}
-
-.dl-option-card:hover {
-  border-color: var(--cyan);
-  background: var(--surface-3);
-  transform: translateX(3px);
-}
-
-.option-icon {
-  font-size: 1.5rem;
-}
-
-.option-info {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.option-info strong {
-  font-size: 0.95rem;
-}
-
-.option-info span {
-  font-size: 0.78rem;
-  color: var(--muted);
-}
-
-.dl-tag {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--cyan);
-  background: rgba(125, 249, 255, 0.1);
-  padding: 4px 10px;
-  border-radius: 4px;
-}
-
-/* CLI Box */
-.cli-command-box {
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 10px 14px;
-  margin-bottom: 10px;
-}
-
-[data-theme="light"] .cli-command-box {
-  background: #f1f5f9;
-}
-
-.cli-label {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.75rem;
-  color: var(--muted);
-  margin-bottom: 4px;
-}
-
-.copy-small {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--cyan);
-  border-radius: 4px;
-  padding: 2px 8px;
-  font-size: 0.72rem;
-  cursor: pointer;
-  transition: all var(--dur-fast);
-}
-
-.copy-small:hover {
-  background: rgba(125, 249, 255, 0.15);
-}
-
-.cli-command-box code {
-  font-family: var(--font-mono);
-  font-size: 0.88rem;
-  color: var(--cyan);
-  word-break: break-all;
-}
-
-.modal-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border);
-  font-size: 0.78rem;
-  color: var(--muted);
-}
-
-.github-link {
-  color: var(--cyan);
-  text-decoration: none;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.github-link:hover {
-  text-decoration: underline;
-}
-
-/* Transitions */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.25s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
+.modal-backdrop { position: fixed; inset: 0; z-index: 9999; background: rgb(15 13 11 / 0.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.modal-dialog { width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; padding: 24px; background: var(--color-paper-3); border: 1px solid var(--color-rule); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.header-badge { font: 400 var(--text-xs)/1 var(--font-mono); color: var(--color-muted); }
+.close-btn { width: 32px; height: 32px; display: grid; place-items: center; background: transparent; border: 0; border-radius: var(--radius-sm); color: var(--color-muted); cursor: pointer; }
+.close-btn:hover { background: var(--color-paper-2); color: var(--color-ink); }
+.modal-intro { margin-bottom: 24px; }
+.modal-title { font: 400 var(--text-2xl)/1.15 var(--font-serif); margin-bottom: 8px; }
+.modal-desc { font-size: var(--text-sm); color: var(--color-muted); }
+.recommended-card { background: var(--color-accent-soft); border-radius: var(--radius-card); padding: 20px; margin-bottom: 24px; }
+.detected-pill { display: block; font-size: var(--text-xs); color: var(--color-muted); margin-bottom: 4px; }
+.rec-title-row { margin-bottom: 16px; }
+.rec-title { font-size: var(--text-title); }
+.rec-sub { font-size: var(--text-xs); color: var(--color-muted); }
+.rec-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-primary-glow, .btn-secondary-glass { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border-radius: var(--radius-pill); font: 500 var(--text-sm)/1 var(--font-display); cursor: pointer; text-decoration: none; }
+.btn-primary-glow { background: var(--btn-bg); color: var(--btn-ink); }
+.btn-secondary-glass { background: var(--color-paper-3); color: var(--color-ink); border: 1px solid var(--color-rule-2); }
+.platform-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--color-rule); padding-bottom: 8px; margin-bottom: 16px; }
+.tab-btn { padding: 8px 12px; background: transparent; border: 0; border-radius: var(--radius-sm); color: var(--color-muted); font: 500 var(--text-sm)/1 var(--font-display); white-space: nowrap; cursor: pointer; }
+.tab-btn.active { background: var(--color-paper-2); color: var(--color-ink); }
+.dl-options-grid { display: grid; gap: 8px; margin-bottom: 16px; }
+.dl-option-card { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px 16px; border: 1px solid var(--color-rule); border-radius: var(--radius-pill); text-decoration: none; color: inherit; }
+.dl-option-card:hover { background: var(--color-paper-2); }
+.option-info { display: flex; flex-direction: column; flex: 1; }
+.option-info strong { font-weight: 500; font-size: var(--text-sm); }
+.option-info span { font-size: var(--text-xs); color: var(--color-muted); }
+.dl-tag { font: 400 var(--text-xs)/1 var(--font-mono); color: var(--color-accent); }
+.cli-command-box { background: var(--color-paper-2); border-radius: var(--radius-pill); padding: 12px 16px; margin-bottom: 8px; }
+.cli-label { display: flex; justify-content: space-between; align-items: center; font-size: var(--text-xs); color: var(--color-muted); margin-bottom: 4px; }
+.copy-small { padding: 2px 8px; background: transparent; border: 1px solid var(--color-rule-2); border-radius: 5px; color: var(--color-ink); font-size: var(--text-xs); cursor: pointer; }
+.cli-command-box code { font-size: var(--text-xs); word-break: break-all; }
+.modal-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--color-rule); font-size: var(--text-xs); color: var(--color-muted); }
+.github-link { color: var(--color-ink); font-weight: 500; }
+.fade-enter-active, .fade-leave-active { transition: opacity var(--dur-normal) var(--ease-out); }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
 </style>
