@@ -66,7 +66,7 @@
   <g text-anchor="middle">
     <text x="110" y="248" class="l">Data</text><text x="110" y="266" class="l">Collection</text><text x="110" y="285" class="s">100–200 screenshots</text>
     <text x="250" y="248" class="l">Preprocessing</text><text x="250" y="266" class="l">&amp; Annotation</text><text x="250" y="285" class="s">Roboflow · YOLO format</text>
-    <text x="390" y="248" class="l">Model</text><text x="390" y="266" class="l">Training</text><text x="390" y="285" class="s">YOLOv8n encoder</text>
+    <text x="390" y="248" class="l">Model</text><text x="390" y="266" class="l">Training</text><text x="390" y="285" class="s">YOLO nano encoder</text>
     <text x="530" y="248" class="l">STM &amp; LTM</text><text x="530" y="266" class="l">Setup</text><text x="530" y="285" class="s">Parent Tree branches</text>
     <text x="670" y="248" class="l">Growth-Check</text><text x="670" y="266" class="l">Mechanism</text><text x="670" y="285" class="s">Filter noise, promote</text>
     <text x="810" y="248" class="l">Big / Small</text><text x="810" y="266" class="l">Tree Logic</text><text x="810" y="285" class="s">Directed graph edges</text>
