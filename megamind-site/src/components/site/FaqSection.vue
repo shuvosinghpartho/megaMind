@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Plus } from 'lucide-vue-next'
-import { faqItems } from '@/content/megamind'
+import { faq } from '@/content/project'
 </script>
 
 <template>
@@ -10,7 +10,7 @@ import { faqItems } from '@/content/megamind'
         <h2>Questions</h2>
       </div>
       <div class="list">
-        <details v-for="(f, i) in faqItems" :key="f.question" v-reveal="i * 80" :open="i === 0">
+        <details v-for="(f, i) in faq" :key="f.question" v-reveal="i * 80" :open="i === 0">
           <summary>{{ f.question }}<Plus :size="16" :stroke-width="1.5" class="plus" /></summary>
           <p>{{ f.answer }}</p>
         </details>

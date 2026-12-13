@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { whyProblems } from '@/content/megamind'
+import { problems } from '@/content/project'
 </script>
 
 <template>
@@ -7,10 +7,10 @@ import { whyProblems } from '@/content/megamind'
     <div class="wrap">
       <div v-reveal class="sec-head">
         <h2>Most UI agents forget, break or bloat</h2>
-        <p class="sec-sub">A new task costs a retrain, a redesign breaks the script and memory only grows</p>
+        <p class="sec-sub">A new task costs a retrain, a redesign breaks the script and memory only grows. MEGAMIND is designed around those three failures.</p>
       </div>
       <dl>
-        <div v-for="(p, i) in whyProblems" :key="p.id" v-reveal="i * 120" class="row lantern">
+        <div v-for="(p, i) in problems" :key="p.id" v-reveal="i * 120" class="row lantern">
           <dt>{{ p.title }}</dt>
           <dd class="bad">{{ p.problem }}</dd>
           <dd class="fix">{{ p.response }}</dd>

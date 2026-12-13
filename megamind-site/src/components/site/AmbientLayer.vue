@@ -88,4 +88,5 @@ onUnmounted(() => {
 
 <style scoped>
 .motes { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; opacity: 0.7; }
+:global([data-theme='light'] .motes) { z-index: -1; opacity: 0.55; }
 </style>

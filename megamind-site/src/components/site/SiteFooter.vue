@@ -2,9 +2,9 @@
 import { siteConfig } from '@/config/site.config'
 const year = new Date().getFullYear()
 const cols = [
-  { h: 'Product', l: [['How it works', '#how'], ['Features', '#features'], ['Results', '#results'], ['Pricing', '#pricing']] },
-  { h: 'Resources', l: [['GitHub', siteConfig.repoUrl], ['Releases', `${siteConfig.repoUrl}/releases`], ['FAQ', '#faq']] },
-  { h: 'Company', l: [['Contact', '#contact'], ['Email us', `mailto:${siteConfig.contactEmail}`]] },
+  { h: 'Project', l: [['How it works', '/#film'], ['Architecture', '/architecture'], ['Roadmap', '/#roadmap'], ['FAQ', '/#faq']] },
+  { h: 'Source', l: [['Get MEGAMIND', '/#get'], ['GitHub', siteConfig.repoUrl], ['Issues', `${siteConfig.repoUrl}/issues`]] },
+  { h: 'Contact', l: [['Follow the project', '/#contact'], ...(siteConfig.contactEmail ? [['Email us', `mailto:${siteConfig.contactEmail}`]] : [])] },
 ]
 </script>
 
@@ -22,7 +22,7 @@ const cols = [
         </nav>
       </div>
       <div class="bottom">
-        <span>© {{ year }} MEGAMIND. Released under the {{ siteConfig.license }}.</span>
+        <span>© {{ year }} MEGAMIND, a research project. {{ siteConfig.license ? `Released under the ${siteConfig.license}.` : 'License not yet decided.' }}</span>
       </div>
     </div>
   </footer>
@@ -39,4 +39,6 @@ nav a { color: var(--color-muted); text-decoration: none; font-size: var(--text-
 nav a:hover { color: var(--color-ink); }
 .bottom { padding-top: 24px; border-top: 1px solid var(--color-rule); color: var(--color-muted); font-size: var(--text-xs); }
 @media (max-width: 760px) { .top { grid-template-columns: 1fr 1fr; } .about { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .foot { padding-block: 40px 24px; } .top { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 12px; padding-bottom: 24px; } .bottom { padding-right: 56px; } }
+@media (max-width: 1080px) { nav { gap: 0; } nav a { display: flex; align-items: center; min-height: 44px; min-width: 44px; } }
 </style>

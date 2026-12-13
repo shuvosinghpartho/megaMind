@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
-import { Download } from 'lucide-vue-next'
+import { Github, Mail } from 'lucide-vue-next'
 import Sapling from './Sapling.vue'
 import { siteConfig } from '@/config/site.config'
 import { useToastStore } from '@/stores/toast'
-import { useDownloadModalStore } from '@/stores/downloadModal'
 
 const toast = useToastStore()
-const download = useDownloadModalStore()
 
-const form = reactive({ name: '', email: '', company: '', size: '1–10', interest: 'Team early access', message: '' })
+const form = reactive({ name: '', email: '', company: '', size: '1–10', interest: 'Following the research', message: '' })
+// The form only appears once there is somewhere real to send it.
+const hasForm = Boolean(siteConfig.contactEmail || siteConfig.waitlistEndpoint)
 const busy = ref(false)
 const sent = ref(false)
 const tried = ref(false)
@@ -51,23 +51,24 @@ async function submit() {
 <template>
   <section id="contact" class="section">
     <div class="wrap">
-      <div class="panel">
+      <div class="panel" :class="{ solo: !hasForm }">
         <div v-reveal class="pitch">
-          <h2>Teach it your first task</h2>
-          <p>Download the free app, or tell us about your team to ask for early access</p>
+          <h2>Watch it grow</h2>
+          <p>MEGAMIND is being built in the open. Follow the repository, or open an issue with ideas about the memory design.</p>
           <div class="pitch-actions">
-            <button class="btn btn--primary btn--lg" @click="download.openModal()"><Download :size="16" :stroke-width="1.5" /> Download free</button>
-            <a class="mail" :href="`mailto:${siteConfig.contactEmail}`">{{ siteConfig.contactEmail }}</a>
+            <a class="btn btn--primary btn--lg" :href="siteConfig.repoUrl" target="_blank" rel="noopener noreferrer"><Github :size="16" />Follow on GitHub</a>
+            <a class="btn btn--lg" :href="`${siteConfig.repoUrl}/issues`" target="_blank" rel="noopener noreferrer">Open an issue</a>
           </div>
+          <a v-if="siteConfig.contactEmail" class="mail" :href="`mailto:${siteConfig.contactEmail}`"><Mail :size="14" /> {{ siteConfig.contactEmail }}</a>
           <Sapling />
         </div>
 
-        <form v-reveal="150" class="form" @submit.prevent="submit" novalidate>
+        <form v-if="hasForm" v-reveal="150" class="form glass" @submit.prevent="submit" novalidate>
           <template v-if="!sent">
             <div class="row2">
               <label>Full name<input id="contact-name" v-model.trim="form.name" required autocomplete="name" placeholder="Ada Lovelace" :aria-invalid="tried && !!errors.name" />
                 <span v-if="tried && errors.name" class="err">{{ errors.name }}</span></label>
-              <label>Work email<input id="contact-email" v-model.trim="form.email" required type="email" autocomplete="email" placeholder="ada@company.com" :aria-invalid="tried && !!errors.email" />
+              <label>Email<input id="contact-email" v-model.trim="form.email" required type="email" autocomplete="email" placeholder="ada@example.com" :aria-invalid="tried && !!errors.email" />
                 <span v-if="tried && errors.email" class="err">{{ errors.email }}</span></label>
             </div>
             <div class="row2">
@@ -77,19 +78,19 @@ async function submit() {
               </label>
             </div>
             <label>I’m interested in
-              <select v-model="form.interest"><option>Team early access</option><option>Enterprise / on-prem</option><option>Partnership</option><option>Something else</option></select>
+              <select v-model="form.interest"><option>Following the research</option><option>Collaboration</option><option>Trying the perception module</option><option>Something else</option></select>
             </label>
-            <label>What would you like to automate?
+            <label>Message
               <textarea v-model.trim="form.message" rows="3" placeholder="e.g. Weekly reporting across three legacy desktop tools"></textarea>
             </label>
             <button class="btn btn--primary btn--lg submit" :disabled="busy" type="submit">
-              {{ busy ? 'Sending…' : 'Request access' }}
+              {{ busy ? 'Sending…' : 'Send message' }}
             </button>
             <small>We only use your details to reply</small>
           </template>
           <div v-else class="done">
             <h3>{{ siteConfig.waitlistEndpoint ? 'Request sent' : 'Finish in your mail app' }}</h3>
-            <p>{{ siteConfig.waitlistEndpoint ? 'We’ll reply to your work email' : 'We opened a draft with your details. Press send to reach us.' }}</p>
+            <p>{{ siteConfig.waitlistEndpoint ? 'We’ll reply to your email' : 'We opened a draft with your details. Press send to reach us.' }}</p>
             <button type="button" class="btn btn--secondary" @click="sent = false">Send another</button>
           </div>
         </form>
@@ -102,8 +103,11 @@ async function submit() {
 .panel { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: start; }
 .pitch p { margin: 16px 0 24px; color: var(--color-muted); font-size: var(--text-lead); max-width: 40ch; }
 .pitch-actions { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
-.mail { color: var(--color-ink); font-size: var(--text-sm); font-weight: 500; text-underline-offset: 3px; }
-.form { display: grid; gap: 16px; padding: 32px; border-radius: var(--radius-lg); background: var(--color-paper-3); border: 1px solid var(--color-rule); box-shadow: var(--shadow-md); }
+.panel.solo { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+.solo .pitch { display: grid; justify-items: center; }
+.solo .pitch-actions { justify-content: center; }
+.mail { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; color: var(--color-ink); font-size: var(--text-sm); font-weight: 500; text-underline-offset: 3px; }
+.form { display: grid; gap: 16px; padding: 32px; border-radius: 28px; }
 .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 label { display: grid; gap: 8px; font-weight: 500; font-size: var(--text-xs); color: var(--color-ink-2); }
 input, select, textarea {

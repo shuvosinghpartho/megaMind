@@ -3,21 +3,29 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MEGAMIND — An agent that learns UI by watching, and remembers.</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MEGAMIND: a memory-augmented agent architecture for UI tasks</title>
   <meta name="description"
-    content="A bio-inspired, memory-augmented agent that learns UI tasks from screen recordings and keeps what it has learned without catastrophic forgetting." />
+    content="A research project designing a bio-inspired agent that learns UI tasks from screen recordings and grows new skills instead of forgetting old ones." />
 
   <!-- Open Graph / Social Sharing -->
-  <meta property="og:title" content="MEGAMIND — Bio-Inspired UI Continual Learning Agent" />
+  <meta property="og:title" content="MEGAMIND: a bio-inspired continual learning agent" />
   <meta property="og:description"
-    content="Learns UI tasks from screen recordings and accumulates skills in a Hierarchical Skill Ontology without catastrophic forgetting." />
+    content="A research architecture for learning UI tasks from screen recordings. Phase 1, visual perception, is in progress." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="/favicon.svg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#e9dcc8" />
+  <meta name="theme-color" content="#f3f5f0" />
 
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <!-- Installable, full-screen app on phones -->
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="MEGAMIND" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -28,12 +36,11 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
+    "@type": "SoftwareSourceCode",
     "name": "MEGAMIND",
-    "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Cross-platform",
-    "description": "A bio-inspired, memory-augmented agent that learns UI tasks from screen recordings and keeps what it has learned.",
-    "url": "https://github.com/shuvosinghpartho/megaMind",
+    "programmingLanguage": "Python",
+    "description": "A research project designing a memory-augmented agent that learns UI tasks from screen recordings.",
+    "codeRepository": "https://github.com/shuvosinghpartho/megaMind",
     "author": {
       "@type": "Person",
       "name": "Shuvo Singh Partho"

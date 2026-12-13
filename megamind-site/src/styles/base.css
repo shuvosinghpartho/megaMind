@@ -1,12 +1,22 @@
 /* MEGAMIND · base styles v4 */
 @import './tokens.css';
 @import 'tailwindcss';
+@import './glass.css';
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
+
+/* App chrome sizes, including notches and home indicators. */
+:root { --hdr-h: 76px; --tabbar-h: 0px; --pad: clamp(20px, 4vw, 40px); }
+@media (max-width: 1080px) { :root { --tabbar-h: calc(80px + env(safe-area-inset-bottom)); } }
+@media (max-width: 640px) { :root { --hdr-h: calc(56px + env(safe-area-inset-top)); --tabbar-h: calc(80px + env(safe-area-inset-bottom)); } }
+/* Phones on their side: keep the chrome thin. */
+@media (max-width: 1080px) and (max-height: 500px) { :root { --hdr-h: 60px; --tabbar-h: calc(62px + env(safe-area-inset-bottom)); } }
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 72px;
+  scroll-padding-top: calc(var(--hdr-h) + 12px);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   scrollbar-color: var(--color-rule-2) var(--color-paper);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -49,9 +59,9 @@ code, pre, .font-mono, .measured {
 ::selection { background: color-mix(in oklab, var(--color-accent) 24%, transparent); }
 
 /* Layout */
-.wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 40px); }
+.wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-left: max(var(--pad), env(safe-area-inset-left)); padding-right: max(var(--pad), env(safe-area-inset-right)); }
 .section { padding-block: clamp(64px, 9vh, 112px); position: relative; }
-.section--alt { background: var(--section-alt); border-block: 1px solid var(--color-rule); }
+.section--alt { background: linear-gradient(transparent, var(--section-alt) 14%, var(--section-alt) 86%, transparent); }
 .sec-head { max-width: 640px; margin-bottom: 48px; }
 .sec-head .sec-sub { margin-top: 16px; font-size: var(--text-lead); color: var(--color-muted); }
 .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 48px; align-items: start; }
@@ -76,7 +86,11 @@ code, pre, .font-mono, .measured {
 .btn--lg { height: 48px; padding: 0 20px; font-size: var(--text-md); }
 
 /* Surfaces */
-.card { background: var(--color-paper-3); border: 1px solid var(--color-rule); border-radius: var(--radius-card); }
+.card { background: var(--color-paper-3); border: 1px solid var(--color-rule); border-radius: 22px; }
+[data-theme='light'] .card {
+  background: linear-gradient(170deg, #fff, var(--color-paper-3) 55%, #f0f6ee);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgb(20 54 38 / 0.06), 0 24px 48px -32px rgb(20 54 38 / 0.42);
+}
 
 /* Signature: the reference count on a reused skill */
 .ref {
@@ -111,7 +125,7 @@ body::before {
     radial-gradient(140% 100% at 50% 40%, transparent 60%, var(--dusk));
 }
 body::after {
-  z-index: 60; opacity: var(--grain); mix-blend-mode: soft-light;
+  z-index: 60; opacity: var(--grain); /* no blend mode: it stops Chrome blurring behind the glass */
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 body { isolation: isolate; }
@@ -124,6 +138,10 @@ body { isolation: isolate; }
   transition: opacity 300ms var(--ease-out);
 }
 @media (hover: hover) { .card:hover::after, .lantern:hover::after { opacity: 0.75; } }
+
+/* Light theme: the main button is a deep green with a lit top edge. */
+[data-theme='light'] .btn--primary { background: linear-gradient(180deg, #27704f, #194e37); border-color: #194e37; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 10px 22px -12px rgb(20 80 52 / 0.7); }
+[data-theme='light'] .btn--primary:hover { background: linear-gradient(180deg, #2b7a56, #1c573d); }
 
 /* ── Scroll reveal ── */
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: var(--reveal-delay, 0ms); }
@@ -146,4 +164,37 @@ body { isolation: isolate; }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* ── Touch devices: feel like an app, not a desktop page ── */
+a, button, summary, label, select, input { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+@media (hover: none) {
+  .btn:hover { transform: none; box-shadow: none; }
+  .btn:active { transform: scale(0.97); }
+  .btn--primary:hover::before { transform: translateX(-120%); }
+  summary:active { opacity: 0.6; }
+}
+@media (pointer: coarse) {
+  .btn { min-height: 44px; }
+  input[type='range'] { height: 44px !important; }
+}
+
+@media (max-width: 640px) {
+  .section { padding-block: 48px; }
+  .sec-head { margin-bottom: 28px; }
+  /* 16px stops iOS zooming into fields. */
+  input, select, textarea { font-size: 1rem !important; }
+  ::-webkit-scrollbar { width: 0; height: 0; }
+
+  /* Stacked cards become a swipeable row, with the next card peeking in. */
+  .swipe {
+    display: flex !important; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin-inline: calc(-1 * var(--bleed, var(--pad)));
+    padding: 4px var(--bleed, var(--pad)) 20px;
+    scroll-padding-inline: var(--bleed, var(--pad));
+  }
+  .swipe > * { flex: 0 0 84%; scroll-snap-align: start; }
+  .swipe > .reveal { opacity: 1; transform: none; }
 }

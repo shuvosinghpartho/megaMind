@@ -6,38 +6,62 @@
 :root {
   color-scheme: light;
 
-  /* Warm paper ramp + ink. One accent: moss (the skill tree). */
-  --color-paper: #e9dcc8;
-  --color-paper-2: #dccbb1;
-  --color-paper-3: #f3e9d8;
-  --color-ink: #2a1d15;
-  --color-ink-2: #4a372a;
-  --color-muted: #685343;
-  --color-rule: rgb(74 45 24 / 0.16);
-  --color-rule-2: rgb(74 45 24 / 0.3);
+  /* Off-white mist and forest green. */
+  --color-paper: #f3f5f0;
+  --color-paper-2: #e6ece3;
+  --color-paper-3: #fcfdfa;
+  --color-ink: #12201a;
+  --color-ink-2: #2f4238;
+  --color-muted: #586a5f;
+  --color-rule: rgb(28 72 50 / 0.11);
+  --color-rule-2: rgb(28 72 50 / 0.22);
 
-  --color-accent: #33553f;
-  --color-accent-ink: #f6eedd;
-  --color-accent-soft: #d6d5b8;
-  --color-focus: #33553f;
+  --color-accent: #1d5a40;
+  --color-accent-ink: #f7fbf6;
+  --color-accent-soft: #dbebdd;
+  --color-focus: #1d5a40;
   --color-accent-2: var(--color-accent);
   --color-cool: var(--color-ink-2);
   --color-cool-soft: var(--color-paper-2);
 
-  --color-ok: #33553f;
-  --color-ok-soft: #d6d5b8;
-  --color-bad: #9c3b2b;
-  --color-bad-soft: #ecd0c2;
-  --color-warn: #97491d;
-  --color-ember: #a85a26;
-  --lamp: rgb(255 176 92 / 0.34);
-  --dusk: rgb(86 50 60 / 0.16);
-  --mote: 168 90 38;
-  --grain: 0.32;
+  --color-ok: #1d5a40;
+  --color-ok-soft: #dbebdd;
+  --color-bad: #a63a32;
+  --color-bad-soft: #f5dedb;
+  --color-warn: #63701a;
+  --color-ember: #3b8a5c; /* the lively leaf green used for highlights */
+  --lamp: rgb(128 184 148 / 0.2);
+  --dusk: rgb(64 108 90 / 0.07);
+  --mote: 70 138 100;
+  --grain: 0.028;
 
   --btn-bg: var(--color-accent);
   --btn-ink: var(--color-accent-ink);
-  --section-alt: rgb(120 76 40 / 0.07);
+  --section-alt: rgb(70 122 90 / 0.055);
+
+  /* Light and shade */
+  --shade: 20 54 38;
+  --scrim: rgb(9 26 18 / 0.42);
+  --lamp-a: rgb(122 178 140 / 0.46);
+  --lamp-b: rgb(44 112 80 / 0.3);
+  --lamp-c: rgb(150 188 176 / 0.4);
+  --prism-a: rgb(70 190 180 / 0.55);
+  --prism-b: rgb(160 210 90 / 0.55);
+  --pot: #2f4a3b;
+
+  /* Dark "stage" panels that sit on the page: the film, the download block, code. */
+  --stage-bg: #10241b;
+  --stage-glow: #23493a;
+  --stage-plate: #183226;
+  --stage-soft: #234233;
+  --stage-shape: #a9c4b2;
+  --stage-ink: #eef5ec;
+  --stage-dim: rgb(232 242 232 / 0.78);
+  --stage-line: rgb(190 232 205 / 0.18);
+  --stage-hi: #c3e89a;
+  --stage-glass: rgb(36 72 54 / 0.5);
+  --stage-lamp-a: rgb(120 180 120 / 0.4);
+  --stage-lamp-b: rgb(58 138 96 / 0.48);
 
   /* Type */
   --font-display: "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -56,9 +80,9 @@
   --tracking-display: -0.02em;
   --display-weight: 500;
 
-  --shadow-sm: 0 1px 2px rgb(70 40 20 / 0.08);
-  --shadow-md: 0 10px 28px rgb(70 40 20 / 0.14);
-  --shadow-lg: 0 28px 60px -22px rgb(70 38 18 / 0.34);
+  --shadow-sm: 0 1px 2px rgb(20 54 38 / 0.07);
+  --shadow-md: 0 12px 30px rgb(20 54 38 / 0.13);
+  --shadow-lg: 0 30px 60px -26px rgb(20 54 38 / 0.34);
   --shadow-card: var(--shadow-sm);
   --grad-brand: var(--color-accent);
 
@@ -160,7 +184,7 @@
   --lamp: rgb(255 148 60 / 0.15);
   --dusk: rgb(10 6 14 / 0.5);
   --mote: 255 184 110;
-  --grain: 0.18;
+  --grain: 0.045;
 
   --btn-bg: var(--color-ink);
   --btn-ink: #17120f;
@@ -171,4 +195,26 @@
   --shadow-lg: 0 24px 60px -24px rgb(0 0 0 / 0.6);
 
   --surface-glass: color-mix(in oklch, var(--color-paper-3) 92%, transparent);
+
+  --shade: 60 30 14;
+  --scrim: rgb(20 12 6 / 0.5);
+  --lamp-a: rgb(214 112 46 / 0.55);
+  --lamp-b: rgb(64 122 88 / 0.5);
+  --lamp-c: rgb(150 70 96 / 0.32);
+  --prism-a: rgb(90 170 255 / 0.55);
+  --prism-b: rgb(255 140 90 / 0.55);
+  --pot: var(--color-ember);
+
+  --stage-bg: #1d1411;
+  --stage-glow: #4a2f22;
+  --stage-plate: #2b1e19;
+  --stage-soft: #3a2a22;
+  --stage-shape: #c9b398;
+  --stage-ink: #f9efdf;
+  --stage-dim: rgb(249 239 223 / 0.82);
+  --stage-line: rgb(255 214 170 / 0.18);
+  --stage-hi: #e7a15f;
+  --stage-glass: rgb(60 40 30 / 0.45);
+  --stage-lamp-a: rgb(224 122 52 / 0.55);
+  --stage-lamp-b: rgb(72 150 106 / 0.55);
 }

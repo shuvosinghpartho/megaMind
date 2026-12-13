@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { ArrowRight, Check, RotateCcw } from 'lucide-vue-next'
-import { useDownloadModalStore } from '@/stores/downloadModal'
-
-const download = useDownloadModalStore()
+import { RouterLink } from 'vue-router'
+import { Check, RotateCcw, Github } from 'lucide-vue-next'
+import { repo } from '@/content/project'
 
 /**
  * Optional media slot. A clip at public/media/hero.mp4 (poster: hero-poster.jpg)
@@ -12,8 +11,24 @@ const download = useDownloadModalStore()
 const HERO_VIDEO = '/media/hero.mp4'
 const HERO_POSTER = '/media/hero-poster.jpg'
 const videoReady = ref(false)
-const headline = 'Show it a task once, and it keeps the skill'.split(' ')
+const headline = 'An agent that grows a skill tree instead of forgetting'.split(' ')
 const run = ref(0)
+
+// On phones the three panes sit side by side and are swiped between.
+const views = ['Memory', 'Recording', 'Checks']
+const page = ref(0)
+const panes = ref<HTMLElement | null>(null)
+function onSwipe() {
+  const el = panes.value
+  if (el) page.value = Math.round(el.scrollLeft / el.clientWidth)
+}
+function showPane(i: number) {
+  panes.value?.scrollTo({ left: i * panes.value.clientWidth, behavior: 'smooth' })
+}
+function replay() {
+  page.value = 0
+  run.value++
+}
 
 const recorded = [
   { t: '00:04', what: 'Open the drafts folder', kind: 'icon' },
@@ -36,31 +51,36 @@ const checks = [
       autoplay muted loop playsinline preload="metadata"
       @loadeddata="videoReady = true" @error="videoReady = false"
     />
+    <div class="lamps" aria-hidden="true"><i /><i /><i /></div>
     <div class="wrap">
       <div class="top">
-        <h1 aria-label="Show it a task once, and it keeps the skill">
-          <span v-for="(word, i) in headline" :key="i" class="word" aria-hidden="true"><span :style="{ animationDelay: `${i * 70}ms` }">{{ word }}</span>{{ ' ' }}</span>
+        <RouterLink class="status glass enter" :to="{ path: '/', hash: '#film' }"><i />Bio-inspired memory for UI agents</RouterLink>
+        <h1 aria-label="An agent that grows a skill tree instead of forgetting">
+          <span v-for="(word, i) in headline" :key="i" class="word" aria-hidden="true"><span :class="{ grow: i > 2 && i < 7 }" :style="{ animationDelay: `${i * 70}ms` }">{{ word }}</span>{{ ' ' }}</span>
         </h1>
         <div class="side enter enter-2">
-          <p>MEGAMIND learns desktop workflows from screen recordings and replays them, without scripts, selectors or retraining</p>
+          <p>MEGAMIND is a memory-augmented architecture that learns UI tasks from screen recordings. Each new task becomes a new tree in memory, and steps that repeat are stored once.</p>
           <div class="ctas">
-            <button class="btn btn--primary btn--lg" @click="download.openModal()">Download free <ArrowRight :size="16" :stroke-width="1.5" /></button>
-            <a class="btn btn--secondary btn--lg" href="#how">How it works</a>
+            <RouterLink class="btn btn--primary btn--lg" to="/architecture">Explore the architecture</RouterLink>
+            <a class="btn btn--lg glass" :href="repo" target="_blank" rel="noopener noreferrer"><Github :size="16" />View on GitHub</a>
           </div>
-          <span class="meta">Runs on your machine · macOS, Windows, Linux</span>
         </div>
       </div>
 
-      <figure class="window">
+      <figure class="window glass">
         <figcaption class="bar">
           <span class="name font-mono">publish-weekly-report</span>
           <span class="bar-end">
-            <span class="meta">Example recording, 00:31</span>
-            <button class="replay" @click="run++"><RotateCcw :size="14" :stroke-width="1.5" /> Replay</button>
+            <span class="meta">Design simulation of the planned system</span>
+            <button class="replay" @click="replay"><RotateCcw :size="14" :stroke-width="1.5" /> Replay</button>
           </span>
         </figcaption>
 
-        <div :key="run" class="panes">
+        <div class="seg" role="group" aria-label="Simulation view">
+          <button v-for="(v, i) in views" :key="v" :aria-pressed="page === i" @click="showPane(i)">{{ v }}</button>
+        </div>
+
+        <div :key="run" ref="panes" class="panes" @scroll.passive="onSwipe">
           <div class="pane">
             <h4>What you did</h4>
             <ol class="rec">
@@ -99,7 +119,7 @@ const checks = [
           </div>
 
           <div class="pane">
-            <h4>Why it was kept</h4>
+            <h4>Why it would be kept</h4>
             <ul class="gate">
               <li v-for="(c, i) in checks" :key="c.name" class="step-in" :style="{ animationDelay: `${2500 + i * 280}ms` }">
                 <Check :size="16" :stroke-width="1.5" />
@@ -115,14 +135,19 @@ const checks = [
 </template>
 
 <style scoped>
-.hero { position: relative; padding-block: clamp(48px, 9vh, 104px) clamp(64px, 9vh, 104px); }
-.top { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: end; margin-bottom: 48px; }
-.side { display: grid; gap: 20px; justify-items: start; }
-.side p { font-size: var(--text-lead); color: var(--color-ink-2); max-width: 44ch; }
-.ctas { display: flex; flex-wrap: wrap; gap: 8px; }
+.hero { position: relative; isolation: isolate; margin-top: calc(-1 * var(--hdr-h)); padding-block: calc(var(--hdr-h) + clamp(32px, 7vh, 80px)) clamp(64px, 9vh, 104px); }
+.top { display: grid; justify-items: center; gap: 24px; text-align: center; margin-bottom: 56px; }
+h1 { font-size: clamp(2.75rem, 6.4vw + 0.5rem, 6rem); line-height: 0.98; max-width: 15ch; letter-spacing: -0.028em; }
+.word > span.grow { color: var(--color-accent); }
+.status { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 18px; border-radius: 999px; text-decoration: none; color: var(--color-ink); font-size: var(--text-xs); font-weight: 500; text-align: left; }
+.status i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--color-ember); }
+.side { display: grid; gap: 24px; justify-items: center; }
+.side p { font-size: var(--text-lead); color: var(--color-ink-2); max-width: 58ch; }
+.ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.ctas .btn { border-radius: 999px; }
 .meta { font-size: var(--text-xs); color: var(--color-muted); }
 
-.window { margin: 0; background: var(--color-paper-3); border: 1px solid var(--color-rule); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; }
+.window { margin: 0; border-radius: 28px; overflow: hidden; }
 .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--color-rule); }
 .name { font-size: var(--text-xs); color: var(--color-ink); }
 .scene { position: absolute; inset: 0 0 auto; width: 100%; height: 640px; object-fit: cover; z-index: -1; opacity: 0.4; mask-image: linear-gradient(#000 40%, transparent); -webkit-mask-image: linear-gradient(#000 40%, transparent); }
@@ -173,11 +198,32 @@ svg { display: block; width: 100%; max-width: 480px; height: auto; margin-inline
 .saved { margin-top: 16px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--color-accent-soft); color: var(--color-accent); font-size: var(--text-xs); font-weight: 500; }
 
 @media (max-width: 960px) {
-  .top { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-bottom: 40px; }
+  .top { gap: 20px; margin-bottom: 40px; }
   .panes { grid-template-columns: minmax(0, 1fr); }
   .pane + .pane { border-left: 0; border-top: 1px solid var(--color-rule); }
   .node text { font-size: 15px; }
   .count text { font-size: 14px; }
   .tree-pane { order: -1; border-top: 0 !important; border-bottom: 1px solid var(--color-rule); }
+}
+.seg { display: none; }
+@media (pointer: coarse) { .replay { min-height: 44px; padding-inline: 14px; } }
+@media (max-width: 640px) {
+  .hero { padding-top: calc(var(--hdr-h) + 24px); }
+  .top { margin-bottom: 32px; }
+  h1 { font-size: clamp(2.25rem, 11vw, 3.25rem); }
+  .side { gap: 20px; justify-self: stretch; }
+  .side p { font-size: var(--text-md); }
+  .ctas { display: grid; justify-self: stretch; }
+  .ctas .btn svg { width: 16px; flex: none; margin: 0; }
+  .window { border-radius: 24px; }
+  .bar { flex-wrap: wrap; row-gap: 0; padding: 8px 12px 8px 16px; }
+  .bar-end { display: contents; }
+  .replay { order: 1; margin-left: auto; }
+  .meta { order: 2; flex-basis: 100%; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 10px 12px 0; padding: 4px; border-radius: 14px; background: var(--color-paper-2); }
+  .seg button { min-height: 40px; border: 0; border-radius: 10px; background: transparent; color: var(--color-muted); font: 500 var(--text-xs) var(--font-display); cursor: pointer; }
+  .seg button[aria-pressed='true'] { background: var(--color-paper-3); color: var(--color-ink); box-shadow: var(--shadow-sm); }
+  .panes { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .pane { flex: 0 0 100%; scroll-snap-align: start; border: 0 !important; }
 }
 </style>

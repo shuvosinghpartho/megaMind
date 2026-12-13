@@ -24,7 +24,7 @@ const leaves = [
 <style scoped>
 .sapling { display: block; width: 220px; margin-top: 32px; overflow: visible; }
 .stem path { stroke: var(--color-accent); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; transition: stroke-dashoffset 900ms var(--ease-out) var(--d, 100ms); }
-.pot { fill: var(--color-ember); }
+.pot { fill: var(--pot); }
 .leaf { fill: var(--color-accent); transform-box: fill-box; transform-origin: 50% 100%; transition: transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--d); animation: sway 4.5s ease-in-out var(--d) infinite; }
 .sapling.reveal:not(.is-in) .stem path { stroke-dashoffset: 1; }
 .sapling.reveal:not(.is-in) .leaf { transform: scale(0); }

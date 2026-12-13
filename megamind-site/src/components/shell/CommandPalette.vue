@@ -3,12 +3,12 @@ import { nextTick, ref, watch, onMounted, onUnmounted } from 'vue'
 import { Search } from 'lucide-vue-next'
 import { useCommandPaletteStore } from '@/stores/commandPalette'
 import { useThemeStore } from '@/stores/theme'
-import { useDownloadModalStore } from '@/stores/downloadModal'
+import { useRouter } from 'vue-router'
 import { siteConfig } from '@/config/site.config'
 
 const store = useCommandPaletteStore()
 const themeStore = useThemeStore()
-const downloadModal = useDownloadModalStore()
+const router = useRouter()
 const query = ref('')
 
 interface Command {
@@ -19,28 +19,21 @@ interface Command {
 }
 
 function scrollToSection(id: string) {
-  if (!document.getElementById(id)) {
-    window.location.href = `/#${id}`
-    return
-  }
   const el = document.getElementById(id)
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth' })
-  } else {
-    window.location.hash = `#${id}`
-  }
+  if (el) el.scrollIntoView({ behavior: 'smooth' })
+  else router.push({ path: '/', hash: `#${id}` })
   store.close()
 }
 
 const commands: Command[] = [
   // Actions
   {
-    id: 'download',
-    label: 'Download MEGAMIND',
+    id: 'arch',
+    label: 'Open the architecture page',
     category: 'Action',
     action: () => {
       store.close()
-      downloadModal.openModal()
+      router.push('/architecture')
     },
   },
   {
@@ -63,13 +56,17 @@ const commands: Command[] = [
   },
   // Sections
   { id: 'sec-hero', label: 'Top', category: 'Section', action: () => scrollToSection('hero') },
-  { id: 'sec-how', label: 'How it works', category: 'Section', action: () => scrollToSection('how') },
-  { id: 'sec-features', label: 'Features', category: 'Section', action: () => scrollToSection('features') },
-  { id: 'sec-results', label: 'Results & comparison', category: 'Section', action: () => scrollToSection('results') },
+  { id: 'sec-film', label: 'How it works', category: 'Section', action: () => scrollToSection('film') },
+  { id: 'sec-why', label: 'The problem', category: 'Section', action: () => scrollToSection('why') },
+  { id: 'sec-memory', label: 'Skill memory', category: 'Section', action: () => scrollToSection('memory') },
+  { id: 'sec-system', label: 'System map', category: 'Section', action: () => scrollToSection('system') },
+  { id: 'sec-progress', label: 'What works today', category: 'Section', action: () => scrollToSection('progress') },
+  { id: 'sec-compare', label: 'Comparison', category: 'Section', action: () => scrollToSection('compare') },
   { id: 'sec-usecases', label: 'Use cases', category: 'Section', action: () => scrollToSection('usecases') },
-  { id: 'sec-pricing', label: 'Pricing', category: 'Section', action: () => scrollToSection('pricing') },
+  { id: 'sec-roadmap', label: 'Roadmap', category: 'Section', action: () => scrollToSection('roadmap') },
+  { id: 'sec-get', label: 'Get MEGAMIND', category: 'Section', action: () => scrollToSection('get') },
   { id: 'sec-faq', label: 'FAQ', category: 'Section', action: () => scrollToSection('faq') },
-  { id: 'sec-contact', label: 'Contact / Request access', category: 'Section', action: () => scrollToSection('contact') },
+  { id: 'sec-contact', label: 'Follow the project', category: 'Section', action: () => scrollToSection('contact') },
 ]
 
 const filtered = ref(commands)
@@ -124,7 +121,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 <template>
   <Teleport to="body">
     <div v-if="store.open" class="overlay" @click.self="store.close()">
-      <div class="dialog" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="dialog glass" role="dialog" aria-modal="true" aria-label="Command palette">
         <div class="search">
           <Search :size="16" :stroke-width="1.5" />
           <input
@@ -151,8 +148,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 </template>
 
 <style scoped>
-.overlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: flex-start; justify-content: center; padding: 14vh 16px 16px; background: rgb(20 12 6 / 0.5); }
-.dialog { width: min(560px, 100%); overflow: hidden; background: var(--color-paper-3); border: 1px solid var(--color-rule); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); animation: open 200ms var(--ease-out); }
+.overlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: flex-start; justify-content: center; padding: 14vh 16px 16px; background: var(--scrim); }
+.dialog { width: min(560px, 100%); overflow: hidden; --glass-tint: color-mix(in srgb, var(--color-paper-3) 74%, transparent); border-radius: 24px; animation: open 200ms var(--ease-out); }
 @keyframes open { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
 .search { display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid var(--color-rule); color: var(--color-muted); }
 input { flex: 1; min-width: 0; padding: 16px 0; background: none; border: 0; outline: 0; font: 400 var(--text-md) var(--font-body); color: var(--color-ink); }
@@ -162,4 +159,9 @@ li { display: flex; justify-content: space-between; align-items: center; gap: 16
 li[aria-selected='true'] { background: var(--color-accent-soft); }
 small { color: var(--color-muted); font-size: var(--text-xs); }
 .empty { justify-content: center; color: var(--color-muted); cursor: default; }
+@media (max-width: 640px) {
+  .overlay { padding: calc(12px + env(safe-area-inset-top)) 12px 12px; }
+  li { min-height: 48px; }
+  kbd { display: none; }
+}
 </style>
