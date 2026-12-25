@@ -1,15 +1,15 @@
 <script setup lang="ts">
 /** All 100 classes on one board, with a detection box that hops from icon to icon. */
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-vue-next'
+import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { iconClasses } from '@/content/icons'
+import { t, num } from '@/i18n'
 
 const STEP = 1100
 const total = iconClasses.length
 const index = ref(15) // camera
 const current = computed(() => iconClasses[index.value]!)
 const paused = ref(false)
-const hovering = ref(false)
 const root = ref<HTMLElement | null>(null)
 let visible = false
 let timer = 0
@@ -19,7 +19,7 @@ const show = (i: number) => (index.value = (i + total) % total)
 
 function tick() {
   // A stride that shares no factor with 100 visits every class while jumping around the board.
-  if (visible && !paused.value && !hovering.value) show(index.value + 37)
+  if (visible && !paused.value) show(index.value + 37)
 }
 
 onMounted(() => {
@@ -37,13 +37,10 @@ onUnmounted(() => {
 <template>
   <div ref="root" class="scanner card">
     <header>
-      <h3>The {{ total }} icon classes</h3>
+      <h3>{{ t('Icon names', 'আইকনের নাম') }}</h3>
       <div class="controls">
-        <button aria-label="Previous class" @click="paused = true; show(index - 1)"><ChevronLeft :size="18" /></button>
-        <button :aria-label="paused ? 'Play the scan' : 'Pause the scan'" @click="paused = !paused">
-          <Play v-if="paused" :size="16" /><Pause v-else :size="16" />
-        </button>
-        <button aria-label="Next class" @click="paused = true; show(index + 1)"><ChevronRight :size="18" /></button>
+        <button aria-label="Previous" @click="show(index - 1)"><ChevronLeft :size="18" /></button>
+        <button aria-label="Next" @click="show(index + 1)"><ChevronRight :size="18" /></button>
       </div>
     </header>
 
@@ -58,17 +55,17 @@ onUnmounted(() => {
           </div>
         </div>
         <figcaption :aria-live="paused ? 'polite' : 'off'">
-          <b>Class {{ index + 1 }} of {{ total }}<span class="sr">: {{ current.name }}</span></b>
-          <span>An illustration of detection, not live inference</span>
+          <b>{{ num(index + 1) }} / {{ num(total) }}<span class="sr">: {{ current.name }}</span></b>
+          <span>{{ t('Illustration, not live inference', 'চিত্র, লাইভ ইনফারেন্স নয়') }}</span>
         </figcaption>
       </figure>
 
-      <div class="board" aria-hidden="true" @pointerleave="hovering = false">
+      <div class="board" aria-hidden="true">
         <span class="cursor" :style="{ transform: `translate(${(index % 10) * 100}%, ${Math.floor(index / 10) * 100}%)` }" />
         <span
           v-for="(c, i) in iconClasses" :key="c.name" class="tile" :class="{ on: i === index }" :title="c.name"
           :style="{ '--d': `${((i % 10) + Math.floor(i / 10)) * 35}ms` }"
-          @pointerenter="hovering = true; show(i)" @click="show(i)"
+          @click="show(i)"
         >
           <component :is="c.icon" :stroke-width="1.5" />
         </span>

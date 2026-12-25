@@ -4,6 +4,7 @@ import { Github, Mail } from 'lucide-vue-next'
 import Sapling from './Sapling.vue'
 import { siteConfig } from '@/config/site.config'
 import { useToastStore } from '@/stores/toast'
+import { t } from '@/i18n'
 
 const toast = useToastStore()
 
@@ -53,11 +54,11 @@ async function submit() {
     <div class="wrap">
       <div class="panel" :class="{ solo: !hasForm }">
         <div v-reveal class="pitch">
-          <h2>Watch it grow</h2>
-          <p>MEGAMIND is being built in the open. Follow the repository, or open an issue with ideas about the memory design.</p>
+          <h2 v-html="t('Want it <em>for your team?</em>', 'আপনার <em>টিমের জন্য চান?</em>')" />
+          <p>{{ t('Follow the project or ask us anything.', 'প্রজেক্ট ফলো করুন বা যেকোনো প্রশ্ন করুন।') }}</p>
           <div class="pitch-actions">
-            <a class="btn btn--primary btn--lg" :href="siteConfig.repoUrl" target="_blank" rel="noopener noreferrer"><Github :size="16" />Follow on GitHub</a>
-            <a class="btn btn--lg" :href="`${siteConfig.repoUrl}/issues`" target="_blank" rel="noopener noreferrer">Open an issue</a>
+            <a class="btn btn--primary btn--lg" :href="siteConfig.repoUrl" target="_blank" rel="noopener noreferrer"><Github :size="16" />{{ t('Follow on GitHub', 'GitHub-এ ফলো করুন') }}</a>
+            <a class="btn btn--lg" :href="`${siteConfig.repoUrl}/issues`" target="_blank" rel="noopener noreferrer">{{ t('Ask a question', 'প্রশ্ন করুন') }}</a>
           </div>
           <a v-if="siteConfig.contactEmail" class="mail" :href="`mailto:${siteConfig.contactEmail}`"><Mail :size="14" /> {{ siteConfig.contactEmail }}</a>
           <Sapling />
@@ -66,27 +67,27 @@ async function submit() {
         <form v-if="hasForm" v-reveal="150" class="form glass" @submit.prevent="submit" novalidate>
           <template v-if="!sent">
             <div class="row2">
-              <label>Full name<input id="contact-name" v-model.trim="form.name" required autocomplete="name" placeholder="Ada Lovelace" :aria-invalid="tried && !!errors.name" />
+              <label>{{ t('Full name', 'পুরো নাম') }}<input id="contact-name" v-model.trim="form.name" required autocomplete="name" placeholder="Ada Lovelace" :aria-invalid="tried && !!errors.name" />
                 <span v-if="tried && errors.name" class="err">{{ errors.name }}</span></label>
-              <label>Email<input id="contact-email" v-model.trim="form.email" required type="email" autocomplete="email" placeholder="ada@example.com" :aria-invalid="tried && !!errors.email" />
+              <label>{{ t('Email', 'ইমেইল') }}<input id="contact-email" v-model.trim="form.email" required type="email" autocomplete="email" placeholder="ada@example.com" :aria-invalid="tried && !!errors.email" />
                 <span v-if="tried && errors.email" class="err">{{ errors.email }}</span></label>
             </div>
             <div class="row2">
-              <label>Company<input v-model.trim="form.company" autocomplete="organization" placeholder="Analytical Engines Inc." /></label>
-              <label>Team size
+              <label>{{ t('Company', 'কোম্পানি') }}<input v-model.trim="form.company" autocomplete="organization" placeholder="Analytical Engines Inc." /></label>
+              <label>{{ t('Team size', 'টিমের আকার') }}
                 <select v-model="form.size"><option>1–10</option><option>11–50</option><option>51–250</option><option>250+</option></select>
               </label>
             </div>
-            <label>I’m interested in
+            <label>{{ t('I’m interested in', 'আমি আগ্রহী') }}
               <select v-model="form.interest"><option>Following the research</option><option>Collaboration</option><option>Trying the perception module</option><option>Something else</option></select>
             </label>
-            <label>Message
+            <label>{{ t('Message', 'বার্তা') }}
               <textarea v-model.trim="form.message" rows="3" placeholder="e.g. Weekly reporting across three legacy desktop tools"></textarea>
             </label>
             <button class="btn btn--primary btn--lg submit" :disabled="busy" type="submit">
-              {{ busy ? 'Sending…' : 'Send message' }}
+              {{ busy ? t('Sending…', 'পাঠানো হচ্ছে…') : t('Send message', 'বার্তা পাঠান') }}
             </button>
-            <small>We only use your details to reply</small>
+            <small>{{ t('We only use your details to reply', 'আপনার তথ্য শুধু উত্তর দিতে ব্যবহার করা হয়') }}</small>
           </template>
           <div v-else class="done">
             <h3>{{ siteConfig.waitlistEndpoint ? 'Request sent' : 'Finish in your mail app' }}</h3>

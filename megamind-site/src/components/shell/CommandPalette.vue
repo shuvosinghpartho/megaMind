@@ -5,6 +5,7 @@ import { useCommandPaletteStore } from '@/stores/commandPalette'
 import { useThemeStore } from '@/stores/theme'
 import { useRouter } from 'vue-router'
 import { siteConfig } from '@/config/site.config'
+import { t, toggleLang } from '@/i18n'
 
 const store = useCommandPaletteStore()
 const themeStore = useThemeStore()
@@ -13,8 +14,8 @@ const query = ref('')
 
 interface Command {
   id: string
-  label: string
-  category: 'Section' | 'Action'
+  label: () => string
+  category: () => string
   action: () => void
 }
 
@@ -25,48 +26,30 @@ function scrollToSection(id: string) {
   store.close()
 }
 
+const act = () => t('Action', 'কাজ')
+const sec = () => t('Section', 'অংশ')
+const go = (id: string, en: string, bn: string): Command => ({ id: `sec-${id}`, label: () => t(en, bn), category: sec, action: () => scrollToSection(id) })
+
 const commands: Command[] = [
-  // Actions
+  { id: 'lang', label: () => t('Switch to বাংলা', 'Switch to English'), category: act, action: () => { toggleLang(); store.close() } },
   {
-    id: 'arch',
-    label: 'Open the architecture page',
-    category: 'Action',
-    action: () => {
-      store.close()
-      router.push('/architecture')
-    },
+    id: 'theme', label: () => t('Switch light or dark theme', 'লাইট বা ডার্ক থিম'), category: act,
+    action: () => { themeStore.setTheme(themeStore.resolvedTheme === 'dark' ? 'light' : 'dark'); store.close() },
   },
-  {
-    id: 'theme',
-    label: 'Switch light or dark theme',
-    category: 'Action',
-    action: () => {
-      themeStore.setTheme(themeStore.resolvedTheme === 'dark' ? 'light' : 'dark')
-      store.close()
-    },
-  },
-  {
-    id: 'repo',
-    label: 'Open GitHub repository',
-    category: 'Action',
-    action: () => {
-      window.open(siteConfig.repoUrl, '_blank')
-      store.close()
-    },
-  },
-  // Sections
-  { id: 'sec-hero', label: 'Top', category: 'Section', action: () => scrollToSection('hero') },
-  { id: 'sec-film', label: 'How it works', category: 'Section', action: () => scrollToSection('film') },
-  { id: 'sec-why', label: 'The problem', category: 'Section', action: () => scrollToSection('why') },
-  { id: 'sec-memory', label: 'Skill memory', category: 'Section', action: () => scrollToSection('memory') },
-  { id: 'sec-system', label: 'System map', category: 'Section', action: () => scrollToSection('system') },
-  { id: 'sec-progress', label: 'What works today', category: 'Section', action: () => scrollToSection('progress') },
-  { id: 'sec-compare', label: 'Comparison', category: 'Section', action: () => scrollToSection('compare') },
-  { id: 'sec-usecases', label: 'Use cases', category: 'Section', action: () => scrollToSection('usecases') },
-  { id: 'sec-roadmap', label: 'Roadmap', category: 'Section', action: () => scrollToSection('roadmap') },
-  { id: 'sec-get', label: 'Get MEGAMIND', category: 'Section', action: () => scrollToSection('get') },
-  { id: 'sec-faq', label: 'FAQ', category: 'Section', action: () => scrollToSection('faq') },
-  { id: 'sec-contact', label: 'Follow the project', category: 'Section', action: () => scrollToSection('contact') },
+  { id: 'repo', label: () => t('Open GitHub repository', 'GitHub খুলুন'), category: act, action: () => { window.open(siteConfig.repoUrl, '_blank'); store.close() } },
+  go('hero', 'Top', 'শুরু'),
+  go('film', 'How it works', 'কীভাবে কাজ করে'),
+  go('why', 'Why MEGAMIND', 'কেন MEGAMIND'),
+  go('memory', 'Skill memory', 'স্কিল মেমোরি'),
+  go('system', 'System map', 'সিস্টেম ম্যাপ'),
+  go('progress', 'Live demo', 'লাইভ ডেমো'),
+  go('results', 'Results', 'ফলাফল'),
+  go('compare', 'Comparison', 'তুলনা'),
+  go('usecases', 'Use cases', 'ব্যবহার'),
+  go('roadmap', 'Roadmap', 'রোডম্যাপ'),
+  go('get', 'Get MEGAMIND', 'MEGAMIND নিন'),
+  go('faq', 'FAQ', 'প্রশ্নোত্তর'),
+  go('team', 'Team', 'টিম'),
 ]
 
 const filtered = ref(commands)
@@ -76,7 +59,7 @@ let opener: HTMLElement | null = null
 
 watch(query, (q) => {
   const lq = q.toLowerCase()
-  filtered.value = commands.filter((c) => c.label.toLowerCase().includes(lq))
+  filtered.value = commands.filter((c) => c.label().toLowerCase().includes(lq))
   selected.value = 0
 })
 
@@ -125,7 +108,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
         <div class="search">
           <Search :size="16" :stroke-width="1.5" />
           <input
-            ref="input" v-model="query" placeholder="Search" aria-label="Search commands"
+            ref="input" v-model="query" :placeholder="t('Search', 'খুঁজুন')" aria-label="Search"
             role="combobox" aria-expanded="true" aria-controls="cmd-list"
             :aria-activedescendant="filtered[selected] ? `cmd-${filtered[selected]!.id}` : undefined"
             @keydown="onInputKey"
@@ -137,10 +120,10 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
             v-for="(cmd, i) in filtered" :id="`cmd-${cmd.id}`" :key="cmd.id" role="option"
             :aria-selected="i === selected" @mousemove="selected = i" @click="cmd.action()"
           >
-            <span>{{ cmd.label }}</span>
-            <small>{{ cmd.category }}</small>
+            <span>{{ cmd.label() }}</span>
+            <small>{{ cmd.category() }}</small>
           </li>
-          <li v-if="filtered.length === 0" class="empty">Nothing matches</li>
+          <li v-if="filtered.length === 0" class="empty">{{ t('Nothing matches', 'কিছু পাওয়া যায়নি') }}</li>
         </ul>
       </div>
     </div>

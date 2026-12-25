@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { Check, RotateCcw, Github } from 'lucide-vue-next'
+import CountUp from './CountUp.vue'
 import { repo } from '@/content/project'
+import { results } from '@/content/results'
+import { t } from '@/i18n'
 
 /**
  * Optional media slot. A clip at public/media/hero.mp4 (poster: hero-poster.jpg)
@@ -11,11 +14,14 @@ import { repo } from '@/content/project'
 const HERO_VIDEO = '/media/hero.mp4'
 const HERO_POSTER = '/media/hero-poster.jpg'
 const videoReady = ref(false)
-const headline = 'An agent that grows a skill tree instead of forgetting'.split(' ')
 const run = ref(0)
 
+const plain = computed(() => t('Record a task once. MEGAMIND repeats it.', 'একবার রেকর্ড করুন। MEGAMIND বারবার করে দেবে।'))
+const cut = computed(() => t('Record a task once.', 'একবার রেকর্ড করুন।').split(' ').length)
+const headline = computed(() => plain.value.split(' '))
+
 // On phones the three panes sit side by side and are swiped between.
-const views = ['Memory', 'Recording', 'Checks']
+const views = computed(() => [t('Memory', 'মেমোরি'), t('Recording', 'রেকর্ডিং'), t('Checks', 'যাচাই')])
 const page = ref(0)
 const panes = ref<HTMLElement | null>(null)
 function onSwipe() {
@@ -30,18 +36,26 @@ function replay() {
   run.value++
 }
 
-const recorded = [
-  { t: '00:04', what: 'Open the drafts folder', kind: 'icon' },
-  { t: '00:11', what: 'Log in', kind: 'button' },
-  { t: '00:19', what: 'Attach the report', kind: 'button' },
-  { t: '00:27', what: 'Press Publish', kind: 'button' },
-]
-const checks = [
-  { name: 'Repetition', note: 'Seen 4 times' },
-  { name: 'Cohesion', note: 'Same order each time' },
-  { name: 'Relevance', note: 'Ends in a result' },
-  { name: 'Persistence', note: 'Across 3 days' },
-]
+const recorded = computed(() => [
+  { t: '00:04', what: t('Open the drafts folder', 'ড্রাফট ফোল্ডার খোলা'), kind: 'icon' },
+  { t: '00:11', what: t('Log in', 'লগ ইন'), kind: 'button' },
+  { t: '00:19', what: t('Attach the report', 'রিপোর্ট জোড়া'), kind: 'button' },
+  { t: '00:27', what: t('Press Publish', 'পাবলিশ চাপা'), kind: 'button' },
+])
+const checks = computed(() => [
+  { name: t('Repetition', 'পুনরাবৃত্তি'), note: t('Seen 4 times', '৪ বার দেখা') },
+  { name: t('Cohesion', 'সামঞ্জস্য'), note: t('Same order', 'একই ক্রম') },
+  { name: t('Relevance', 'প্রাসঙ্গিকতা'), note: t('Ends in a result', 'ফল দেয়') },
+  { name: t('Persistence', 'স্থায়িত্ব'), note: t('Across 3 days', '৩ দিন জুড়ে') },
+])
+
+const pick = (id: string) => results.find((r) => r.id === id)!
+const stats = computed(() => [
+  { tone: 'sage', to: 0, dec: 0, suffix: '', label: t('tokens to read a screen', 'টোকেন লাগে স্ক্রিন পড়তে') },
+  { tone: 'sky', to: results.length, dec: 0, suffix: '', label: t('models trained by us', 'মডেল আমরা ট্রেন করেছি') },
+  { tone: 'peach', to: pick('detector').headline, dec: 1, suffix: '%', label: t('of screen elements found', 'স্ক্রিন এলিমেন্ট খুঁজে পায়') },
+  { tone: 'lilac', to: pick('icon').headline, dec: 1, suffix: '%', label: t('of icons named right', 'আইকনের নাম ঠিক বলে') },
+])
 </script>
 
 <template>
@@ -54,25 +68,33 @@ const checks = [
     <div class="lamps" aria-hidden="true"><i /><i /><i /></div>
     <div class="wrap">
       <div class="top">
-        <RouterLink class="status glass enter" :to="{ path: '/', hash: '#film' }"><i />Bio-inspired memory for UI agents</RouterLink>
-        <h1 aria-label="An agent that grows a skill tree instead of forgetting">
-          <span v-for="(word, i) in headline" :key="i" class="word" aria-hidden="true"><span :class="{ grow: i > 2 && i < 7 }" :style="{ animationDelay: `${i * 70}ms` }">{{ word }}</span>{{ ' ' }}</span>
+        <RouterLink class="status glass enter" :to="{ path: '/', hash: '#film' }"><i class="live" />{{ t('Learns once. Never forgets.', 'একবার শেখে। কখনো ভোলে না।') }}</RouterLink>
+        <h1 :aria-label="plain">
+          <span v-for="(word, i) in headline" :key="i" class="word" aria-hidden="true"><span :class="{ grow: i >= cut }" :style="{ animationDelay: `${i * 70}ms` }">{{ word }}</span>{{ ' ' }}</span>
         </h1>
         <div class="side enter enter-2">
-          <p>MEGAMIND is a memory-augmented architecture that learns UI tasks from screen recordings. Each new task becomes a new tree in memory, and steps that repeat are stored once.</p>
+          <p>{{ t('It learns from a screen recording and costs no tokens to read a screen.', 'স্ক্রিন রেকর্ডিং থেকে শেখে, আর স্ক্রিন পড়তে কোনো টোকেন খরচ হয় না।') }}</p>
           <div class="ctas">
-            <RouterLink class="btn btn--primary btn--lg" to="/architecture">Explore the architecture</RouterLink>
-            <a class="btn btn--lg glass" :href="repo" target="_blank" rel="noopener noreferrer"><Github :size="16" />View on GitHub</a>
+            <RouterLink class="btn btn--primary btn--lg" :to="{ path: '/', hash: '#results' }">{{ t('See the results', 'ফলাফল দেখুন') }}</RouterLink>
+            <RouterLink class="btn btn--lg glass" :to="{ path: '/', hash: '#get' }">{{ t('Get MEGAMIND', 'MEGAMIND নিন') }}</RouterLink>
+            <a class="btn btn--lg glass icon-only" :href="repo" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Github :size="18" /></a>
           </div>
         </div>
       </div>
+
+      <ul class="stats">
+        <li v-for="(s, i) in stats" :key="s.tone" v-reveal="i * 90" class="stat card" :class="`tint-${s.tone}`">
+          <b><CountUp :to="s.to" :decimals="s.dec" :suffix="s.suffix" /></b>
+          <span>{{ s.label }}</span>
+        </li>
+      </ul>
 
       <figure class="window glass">
         <figcaption class="bar">
           <span class="name font-mono">publish-weekly-report</span>
           <span class="bar-end">
-            <span class="meta">Design simulation of the planned system</span>
-            <button class="replay" @click="replay"><RotateCcw :size="14" :stroke-width="1.5" /> Replay</button>
+            <span class="tag">{{ t('Simulation', 'সিমুলেশন') }}</span>
+            <button class="replay" @click="replay"><RotateCcw :size="14" :stroke-width="1.5" /> {{ t('Replay', 'আবার') }}</button>
           </span>
         </figcaption>
 
@@ -82,7 +104,7 @@ const checks = [
 
         <div :key="run" ref="panes" class="panes" @scroll.passive="onSwipe">
           <div class="pane">
-            <h4>What you did</h4>
+            <h4>{{ t('What you did', 'আপনি যা করলেন') }}</h4>
             <ol class="rec">
               <li v-for="(r, i) in recorded" :key="r.t" class="step-in" :style="{ animationDelay: `${600 + i * 260}ms` }">
                 <span class="font-mono t">{{ r.t }}</span>
@@ -93,8 +115,8 @@ const checks = [
           </div>
 
           <div class="pane tree-pane">
-            <h4>What it remembers</h4>
-            <svg viewBox="0 0 440 270" role="img" aria-label="Skill tree: two compound tasks share the Log in skill, which is referenced twice">
+            <h4>{{ t('What it remembers', 'যা মনে রাখে') }}</h4>
+            <svg viewBox="0 0 440 270" role="img" aria-label="Skill tree">
               <g class="edges" fill="none">
                 <path pathLength="1" style="--d: 900ms" d="M220 40V66H110V92" />
                 <path pathLength="1" style="--d: 900ms" d="M220 40V66H330V92" />
@@ -107,26 +129,26 @@ const checks = [
                 <circle r="4"><animateMotion dur="3.6s" begin="0s" repeatCount="indefinite" path="M220 40V66H110V158H176V196" /></circle>
                 <circle r="4"><animateMotion dur="3.6s" begin="-1.8s" repeatCount="indefinite" path="M220 40V66H330V158H196V196" /></circle>
               </g>
-              <g transform="translate(220 24)"><g class="node root" style="--d: 700ms"><rect x="-42" y="-16" width="84" height="32" rx="8" /><text y="4">Skills</text></g></g>
-              <g transform="translate(110 108)"><g class="node big" style="--d: 1200ms"><rect x="-70" y="-16" width="140" height="32" rx="8" /><text y="4">Publish report</text></g></g>
-              <g transform="translate(330 108)"><g class="node big" style="--d: 1300ms"><rect x="-70" y="-16" width="140" height="32" rx="8" /><text y="4">Upload invoice</text></g></g>
-              <g transform="translate(56 212)"><g class="node" style="--d: 1650ms"><rect x="-48" y="-16" width="96" height="32" rx="8" /><text y="4">Attach file</text></g></g>
-              <g transform="translate(186 212)"><g class="node shared-node" style="--d: 1750ms"><rect x="-48" y="-16" width="96" height="32" rx="8" /><text y="4">Log in</text></g></g>
-              <g transform="translate(384 212)"><g class="node" style="--d: 1850ms"><rect x="-48" y="-16" width="96" height="32" rx="8" /><text y="4">Press Save</text></g></g>
+              <g transform="translate(220 24)"><g class="node root" style="--d: 700ms"><rect x="-42" y="-16" width="84" height="32" rx="8" /><text y="4">{{ t('Skills', 'স্কিল') }}</text></g></g>
+              <g transform="translate(110 108)"><g class="node big" style="--d: 1200ms"><rect x="-70" y="-16" width="140" height="32" rx="8" /><text y="4">{{ t('Publish report', 'রিপোর্ট পাবলিশ') }}</text></g></g>
+              <g transform="translate(330 108)"><g class="node big" style="--d: 1300ms"><rect x="-70" y="-16" width="140" height="32" rx="8" /><text y="4">{{ t('Upload invoice', 'ইনভয়েস আপলোড') }}</text></g></g>
+              <g transform="translate(56 212)"><g class="node" style="--d: 1650ms"><rect x="-48" y="-16" width="96" height="32" rx="8" /><text y="4">{{ t('Attach file', 'ফাইল জোড়া') }}</text></g></g>
+              <g transform="translate(186 212)"><g class="node shared-node" style="--d: 1750ms"><rect x="-48" y="-16" width="96" height="32" rx="8" /><text y="4">{{ t('Log in', 'লগ ইন') }}</text></g></g>
+              <g transform="translate(384 212)"><g class="node" style="--d: 1850ms"><rect x="-48" y="-16" width="96" height="32" rx="8" /><text y="4">{{ t('Press Save', 'সেভ চাপা') }}</text></g></g>
               <g transform="translate(234 196)"><g class="count" style="--d: 2400ms"><rect x="-15" y="-10" width="30" height="20" rx="5" /><text y="4">×2</text></g></g>
             </svg>
-            <p class="cap">One “Log in” skill, reused by two tasks</p>
+            <p class="cap">{{ t('One “Log in”, used by two tasks', 'একটি “লগ ইন”, দুই কাজে ব্যবহার') }}</p>
           </div>
 
           <div class="pane">
-            <h4>Why it would be kept</h4>
+            <h4>{{ t('Why it is kept', 'কেন রাখা হয়') }}</h4>
             <ul class="gate">
               <li v-for="(c, i) in checks" :key="c.name" class="step-in" :style="{ animationDelay: `${2500 + i * 280}ms` }">
                 <Check :size="16" :stroke-width="1.5" />
                 <span><b>{{ c.name }}</b><em>{{ c.note }}</em></span>
               </li>
             </ul>
-            <p class="saved step-in" style="animation-delay: 3700ms">Saved to long-term memory</p>
+            <p class="saved step-in" style="animation-delay: 3700ms">{{ t('Saved to long-term memory', 'লং-টার্ম মেমোরিতে সেভ হলো') }}</p>
           </div>
         </div>
       </figure>
@@ -137,7 +159,7 @@ const checks = [
 <style scoped>
 .hero { position: relative; isolation: isolate; margin-top: calc(-1 * var(--hdr-h)); padding-block: calc(var(--hdr-h) + clamp(32px, 7vh, 80px)) clamp(64px, 9vh, 104px); }
 .top { display: grid; justify-items: center; gap: 24px; text-align: center; margin-bottom: 56px; }
-h1 { font-size: clamp(2.75rem, 6.4vw + 0.5rem, 6rem); line-height: 0.98; max-width: 15ch; letter-spacing: -0.028em; }
+h1 { font-size: clamp(2.75rem, 6vw + 0.5rem, 5.5rem); line-height: 1; max-width: 22ch; letter-spacing: -0.028em; }
 .word > span.grow { color: var(--color-accent); }
 .status { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 8px 18px; border-radius: 999px; text-decoration: none; color: var(--color-ink); font-size: var(--text-xs); font-weight: 500; text-align: left; }
 .status i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--color-ember); }
@@ -145,6 +167,13 @@ h1 { font-size: clamp(2.75rem, 6.4vw + 0.5rem, 6rem); line-height: 0.98; max-wid
 .side p { font-size: var(--text-lead); color: var(--color-ink-2); max-width: 58ch; }
 .ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .ctas .btn { border-radius: 999px; }
+.icon-only { width: 48px; padding: 0; }
+.icon-only svg { width: 20px; height: 20px; flex: none; margin: 0; }
+.stats { list-style: none; margin: 0 0 40px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.stat { transition: transform var(--dur-normal) var(--ease-out); }
+.stat:hover { transform: translateY(-4px) rotate(-0.4deg); }
+@media (max-width: 900px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .stats { gap: 10px; margin-bottom: 28px; } .stat { padding: 16px; border-radius: 22px; } }
 .meta { font-size: var(--text-xs); color: var(--color-muted); }
 
 .window { margin: 0; border-radius: 28px; overflow: hidden; }
@@ -214,6 +243,7 @@ svg { display: block; width: 100%; max-width: 480px; height: auto; margin-inline
   .side { gap: 20px; justify-self: stretch; }
   .side p { font-size: var(--text-md); }
   .ctas { display: grid; justify-self: stretch; }
+  .icon-only { display: none; }
   .ctas .btn svg { width: 16px; flex: none; margin: 0; }
   .window { border-radius: 24px; }
   .bar { flex-wrap: wrap; row-gap: 0; padding: 8px 12px 8px 16px; }

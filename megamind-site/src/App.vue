@@ -6,11 +6,12 @@ import TabBar from '@/components/shell/TabBar.vue'
 import BackToTop from '@/components/site/BackToTop.vue'
 import CommandPalette from '@/components/shell/CommandPalette.vue'
 import Toast from '@/components/shell/Toast.vue'
+import { t } from '@/i18n'
 </script>
 
 <template>
   <div class="app-shell">
-    <a class="skip" href="#content">Skip to content</a>
+    <a class="skip" href="#content">{{ t('Skip to content', 'মূল অংশে যান') }}</a>
     <AmbientLayer />
     <SiteHeader />
     <main id="content" tabindex="-1"><RouterView /></main>

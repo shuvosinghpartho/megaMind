@@ -5,6 +5,7 @@
  */
 import { onMounted, onUnmounted, ref } from 'vue'
 import { team } from '@/content/team'
+import { t } from '@/i18n'
 
 const TURN = 2400 // milliseconds each person holds the spotlight
 
@@ -40,15 +41,15 @@ onUnmounted(() => io?.disconnect())
   <section id="team" class="section section--alt">
     <div class="wrap">
       <div v-reveal class="sec-head">
-        <h2>Meet the team</h2>
-        <p class="sec-sub">The people growing MEGAMIND.</p>
+        <p class="eyebrow">{{ t('The people', 'মানুষগুলো') }}</p>
+        <h2 v-html="t('Meet the <em>team</em>', 'পরিচিত হন <em>টিমের</em> সঙ্গে')" />
       </div>
 
       <ul ref="grid" class="grid">
         <li v-for="(m, i) in team" :key="m.id" v-reveal="i * 90">
           <figure :class="{ on: !still && active === i }" @pointerenter="onEnter($event, i)" @pointerleave="onLeave" @click="active = i">
             <div class="photo">
-              <img :src="`/team/${m.id}.jpg`" :alt="`Photo of ${m.name}`" width="640" height="800" loading="lazy" decoding="async" />
+              <img :src="`/team/${m.id}.jpg`" :alt="m.name" width="640" height="800" loading="lazy" decoding="async" />
               <!-- The bar is the timer: when it fills, the next person's turn starts. -->
               <i v-if="!still && active === i" class="turn" :class="{ wait: !visible || held }" :style="{ animationDuration: `${TURN}ms` }" aria-hidden="true" @animationend="next" />
             </div>

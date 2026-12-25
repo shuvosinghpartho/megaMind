@@ -5,7 +5,7 @@ import { useThemeStore } from '@/stores/theme'
 // Every home section, in page order, mapped to the nav item it belongs to.
 const sections: [string, string][] = [
   ['hero', ''], ['film', 'film'], ['why', 'film'], ['memory', 'memory'], ['system', 'memory'],
-  ['progress', 'progress'], ['compare', 'progress'], ['usecases', 'progress'],
+  ['progress', 'progress'], ['results', 'results'], ['compare', 'results'], ['usecases', 'progress'],
   ['roadmap', 'roadmap'], ['get', 'get'], ['faq', 'faq'], ['contact', 'contact'],
 ]
 

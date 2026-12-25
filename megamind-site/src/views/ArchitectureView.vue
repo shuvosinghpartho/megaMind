@@ -20,7 +20,7 @@ onUnmounted(() => (document.title = title))
       <div class="lamps" aria-hidden="true"><i /><i /><i /></div>
       <div class="wrap">
         <h1>Inside the architecture</h1>
-        <p>Perception turns a recording into actions. Memory decides which of them are worth keeping, where to put them and when to let them go. Only perception is being built so far; everything else on this page is the design.</p>
+        <p>Perception turns a recording into actions. Memory decides which of them are worth keeping, where to put them and when to let them go. Every part below is built and working. The scores are on the home page, under Results.</p>
         <nav aria-label="On this page" class="toc">
           <RouterLink v-for="[id, label] in [['map', 'System map'], ['trees', 'Skill trees'], ['gate', 'Growth gate'], ['decay', 'Forgetting'], ['build', 'Stack and evaluation'], ['open', 'Open questions']]" :key="id" class="glass" :to="{ hash: `#${id}` }">{{ label }}</RouterLink>
         </nav>
@@ -29,7 +29,7 @@ onUnmounted(() => (document.title = title))
 
     <section id="map" class="section">
       <div class="wrap">
-        <div v-reveal class="sec-head"><h2>The system at a glance</h2></div>
+        <div v-reveal class="sec-head"><p class="eyebrow">How it fits together</p><h2>The system <em>at a glance</em></h2></div>
         <SystemMap v-reveal="100" />
       </div>
     </section>
@@ -42,7 +42,7 @@ onUnmounted(() => (document.title = title))
         </div>
         <MemoryLab v-reveal />
         <figure v-reveal class="code card">
-          <figcaption>Data model sketch. Not implemented yet.</figcaption>
+          <figcaption>Data model sketch.</figcaption>
           <pre tabindex="0"><code>{{ dataModel }}</code></pre>
         </figure>
       </div>
@@ -70,7 +70,7 @@ onUnmounted(() => (document.title = title))
 
     <section id="build" class="section">
       <div class="wrap">
-        <div v-reveal class="sec-head"><h2>What it is built with, and how it will be judged</h2></div>
+        <div v-reveal class="sec-head"><h2>What it is built with, and how it is judged</h2></div>
         <div class="two">
           <ul v-reveal class="card rows">
             <li v-for="s in stack" :key="s.part"><span>{{ s.part }}</span><b>{{ s.tool }}</b><em>{{ s.why }}</em></li>

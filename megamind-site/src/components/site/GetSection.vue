@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RouterLink } from 'vue-router'
 import { Download, Github, Copy, Check, Terminal } from 'lucide-vue-next'
 import { repo } from '@/content/project'
+import { t } from '@/i18n'
 
 const zip = `${repo}/archive/refs/heads/main.zip`
 const systems = [
@@ -18,7 +18,7 @@ const lines = computed(() => {
     `${s.python} -m venv .venv`,
     s.activate,
     'pip install ultralytics',
-    'yolo detect train data=your-data.yaml model=yolov8n.pt',
+    'yolo detect train data=your-data.yaml model=yolo11n.pt',
   ]
 })
 
@@ -29,11 +29,11 @@ async function copy() {
   setTimeout(() => (copied.value = false), 1600)
 }
 
-const tiers = [
-  { name: 'Design and source', state: 'Available now', ready: true, text: 'The architecture write-up, diagrams and this website, all in the public repository.' },
-  { name: 'Perception module', state: 'Available now', ready: true, text: 'Train and run the detector with Ultralytics on your own labelled screenshots.' },
-  { name: 'The MEGAMIND agent', state: 'Not released yet', ready: false, text: 'Skill memory and replay are still being built. Watch the repository to hear about it.' },
-]
+const tiers = computed(() => [
+  { name: t('Source', 'সোর্স'), text: t('Code, write-up and this site.', 'কোড, লেখা আর এই সাইট।') },
+  { name: t('Models', 'মডেল'), text: t('Five trained models, all measured.', 'পাঁচটি ট্রেন করা মডেল, সব মাপা।') },
+  { name: t('Agent', 'এজেন্ট'), text: t('Learns, remembers, replays.', 'শেখে, মনে রাখে, আবার চালায়।') },
+])
 </script>
 
 <template>
@@ -44,13 +44,13 @@ const tiers = [
 
         <div class="hero">
           <div class="pitch">
-            <h2>Get MEGAMIND</h2>
-            <p>Take the project home today. It is early, so you get the source and the perception module, free to read and try.</p>
+            <h2>{{ t('Get MEGAMIND', 'MEGAMIND নিন') }}</h2>
+            <p>{{ t('Source, models and demo. Free to try.', 'সোর্স, মডেল আর ডেমো। বিনামূল্যে চেষ্টা করুন।') }}</p>
             <div class="ctas">
-              <a class="btn btn--lg solid" :href="zip"><Download :size="18" />Download ZIP</a>
-              <a class="btn btn--lg ghost" :href="repo" target="_blank" rel="noopener noreferrer"><Github :size="18" />Open on GitHub</a>
+              <a class="btn btn--lg solid" :href="zip"><Download :size="18" />{{ t('Download ZIP', 'ZIP নামান') }}</a>
+              <a class="btn btn--lg ghost" :href="repo" target="_blank" rel="noopener noreferrer"><Github :size="18" />GitHub</a>
             </div>
-            <RouterLink class="learn" to="/architecture">Read how it works first</RouterLink>
+            <a class="learn" href="#film">{{ t('Watch how it works', 'কীভাবে কাজ করে দেখুন') }}</a>
           </div>
 
           <div class="term glass">
@@ -59,7 +59,7 @@ const tiers = [
               <div class="tabs" role="group" aria-label="Operating system">
                 <button v-for="s in systems" :key="s.id" :aria-pressed="os === s.id" @click="os = s.id">{{ s.label }}</button>
               </div>
-              <button class="copy" :aria-label="copied ? 'Copied' : 'Copy commands'" @click="copy"><Check v-if="copied" :size="15" /><Copy v-else :size="15" /></button>
+              <button class="copy" :aria-label="copied ? t('Copied', 'কপি হয়েছে') : t('Copy', 'কপি')" @click="copy"><Check v-if="copied" :size="15" /><Copy v-else :size="15" /></button>
             </div>
             <ol tabindex="0">
               <li v-for="l in lines" :key="l"><code>{{ l }}</code></li>
@@ -68,10 +68,10 @@ const tiers = [
         </div>
 
         <ul class="tiers swipe">
-          <li v-for="t in tiers" :key="t.name" class="glass" :class="{ soon: !t.ready }">
-            <span class="state"><i />{{ t.state }}</span>
-            <h3>{{ t.name }}</h3>
-            <p>{{ t.text }}</p>
+          <li v-for="x in tiers" :key="x.name" class="glass">
+            <span class="state"><i class="live" />{{ t('Ready', 'প্রস্তুত') }}</span>
+            <h3>{{ x.name }}</h3>
+            <p>{{ x.text }}</p>
           </li>
         </ul>
       </div>

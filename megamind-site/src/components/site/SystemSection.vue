@@ -1,17 +1,16 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
 import SystemMap from '@/components/arch/SystemMap.vue'
+import { t } from '@/i18n'
 </script>
 
 <template>
-  <section id="system" class="section section--alt">
+  <section id="system" class="section section--wash">
     <div class="wrap">
       <div v-reveal class="sec-head">
-        <h2>Six parts, each with one job</h2>
-        <p class="sec-sub">Select a part to see what goes in, what comes out and how far along it is.</p>
+        <p class="eyebrow">{{ t('System map', 'সিস্টেম ম্যাপ') }}</p>
+        <h2 v-html="t('Six parts, <em>one job each</em>', 'ছয় অংশ, <em>প্রতিটির একটি কাজ</em>')" />
       </div>
       <SystemMap v-reveal="100" />
-      <RouterLink class="btn btn--lg more" to="/architecture">Open the full architecture</RouterLink>
     </div>
   </section>
 </template>

@@ -3,13 +3,14 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
-  House, CirclePlay, Network, Activity, LayoutGrid, Map, CircleHelp, Download,
-  Layers, Scale, Lightbulb, Sprout, Github, Search, Sun, Moon,
+  House, CirclePlay, Network, ChartColumn, Activity, LayoutGrid, Map, CircleHelp, Download,
+  Scale, Lightbulb, Sprout, Github, Search, Sun, Moon,
 } from 'lucide-vue-next'
 import { useActiveSection, useThemeToggle, scrollToId } from '@/composables/useNav'
 import { useThemeStore } from '@/stores/theme'
 import { useCommandPaletteStore } from '@/stores/commandPalette'
 import { repo } from '@/content/project'
+import { lang, t, toggleLang } from '@/i18n'
 
 const route = useRoute()
 const router = useRouter()
@@ -19,22 +20,27 @@ const toggleTheme = useThemeToggle()
 const { active } = useActiveSection()
 
 const tabs = [
-  { id: 'hero', key: '', label: 'Home', icon: House },
-  { id: 'film', key: 'film', label: 'Steps', icon: CirclePlay },
-  { id: 'memory', key: 'memory', label: 'Memory', icon: Network },
-  { id: 'progress', key: 'progress', label: 'Progress', icon: Activity },
+  { id: 'hero', key: '', label: () => t('Home', 'হোম'), icon: House },
+  { id: 'film', key: 'film', label: () => t('Steps', 'ধাপ'), icon: CirclePlay },
+  { id: 'memory', key: 'memory', label: () => t('Memory', 'মেমোরি'), icon: Network },
+  { id: 'results', key: 'results', label: () => t('Results', 'ফলাফল'), icon: ChartColumn },
 ]
 const more = [
-  { label: 'Architecture', icon: Layers, path: '/architecture', hash: '' },
-  { label: 'Roadmap', icon: Map, path: '/', hash: 'roadmap' },
-  { label: 'Compare', icon: Scale, path: '/', hash: 'compare' },
-  { label: 'Use cases', icon: Lightbulb, path: '/', hash: 'usecases' },
-  { label: 'Get it', icon: Download, path: '/', hash: 'get' },
-  { label: 'FAQ', icon: CircleHelp, path: '/', hash: 'faq' },
-  { label: 'Follow', icon: Sprout, path: '/', hash: 'contact' },
+  { label: () => t('Demo', 'ডেমো'), icon: Activity, path: '/', hash: 'progress' },
+  { label: () => t('Roadmap', 'রোডম্যাপ'), icon: Map, path: '/', hash: 'roadmap' },
+  { label: () => t('Compare', 'তুলনা'), icon: Scale, path: '/', hash: 'compare' },
+  { label: () => t('Use cases', 'ব্যবহার'), icon: Lightbulb, path: '/', hash: 'usecases' },
+  { label: () => t('Get it', 'নিন'), icon: Download, path: '/', hash: 'get' },
+  { label: () => t('FAQ', 'প্রশ্নোত্তর'), icon: CircleHelp, path: '/', hash: 'faq' },
+  { label: () => t('Team', 'টিম'), icon: Sprout, path: '/', hash: 'team' },
 ]
 
-const current = computed(() => (tabs.some((t) => t.key === active.value) ? active.value : 'more'))
+// The live demo sits right above the results, so both light up the Results tab.
+const alias: Record<string, string> = { progress: 'results' }
+const current = computed(() => {
+  const key = alias[active.value] ?? active.value
+  return tabs.some((t) => t.key === key) ? key : 'more'
+})
 
 const open = ref(false)
 const sheet = ref<HTMLElement | null>(null)
@@ -218,11 +224,11 @@ onUnmounted(() => {
       :aria-current="index === i ? 'true' : undefined" @click="press(t)"
     >
       <component :is="t.icon" :size="22" :stroke-width="lit === i ? 2.1 : 1.7" aria-hidden="true" />
-      <span class="lbl">{{ t.label }}</span>
+      <span class="lbl">{{ t.label() }}</span>
     </RouterLink>
     <button ref="moreButton" class="tab" :class="{ on: lit === MORE }" aria-haspopup="dialog" :aria-expanded="open" @click="open = !open; tick()">
       <LayoutGrid :size="22" :stroke-width="lit === MORE ? 2.1 : 1.7" aria-hidden="true" />
-      <span class="lbl">More</span>
+      <span class="lbl">{{ t('More', 'আরও') }}</span>
     </button>
   </nav>
 
@@ -230,24 +236,25 @@ onUnmounted(() => {
     <Transition name="sheet">
       <div v-if="open" class="scrim" @click.self="close">
         <div
-          ref="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="More" tabindex="-1"
+          ref="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="Menu" tabindex="-1"
           :style="drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined"
           @touchstart.passive="onTouchStart" @touchmove.passive="onTouchMove" @touchend="onTouchEnd"
         >
           <i class="grip" aria-hidden="true" />
           <div class="grid">
-            <RouterLink v-for="m in more" :key="m.label" :to="{ path: m.path, hash: m.hash ? `#${m.hash}` : '' }" @click="m.hash ? pick(m.hash) : close()">
-              <span class="ic"><component :is="m.icon" :size="22" :stroke-width="1.6" /></span>{{ m.label }}
+            <RouterLink v-for="m in more" :key="m.hash" :to="{ path: m.path, hash: m.hash ? `#${m.hash}` : '' }" @click="m.hash ? pick(m.hash) : close()">
+              <span class="ic"><component :is="m.icon" :size="22" :stroke-width="1.6" /></span>{{ m.label() }}
             </RouterLink>
             <a :href="repo" target="_blank" rel="noopener noreferrer" @click="close">
               <span class="ic"><Github :size="22" :stroke-width="1.6" /></span>GitHub
             </a>
           </div>
           <div class="row">
-            <button @click="search"><Search :size="18" />Search</button>
+            <button @click="toggleLang"><span class="lg" aria-hidden="true">{{ lang === 'bn' ? 'EN' : 'বাং' }}</span>{{ lang === 'bn' ? 'English' : 'বাংলা' }}</button>
+            <button @click="search"><Search :size="18" />{{ t('Search', 'খুঁজুন') }}</button>
             <button @click="toggleTheme">
               <Sun v-if="theme.resolvedTheme === 'dark'" :size="18" /><Moon v-else :size="18" />
-              {{ theme.resolvedTheme === 'dark' ? 'Light theme' : 'Dark theme' }}
+              {{ theme.resolvedTheme === 'dark' ? t('Light theme', 'লাইট থিম') : t('Dark theme', 'ডার্ক থিম') }}
             </button>
           </div>
         </div>
@@ -335,7 +342,8 @@ onUnmounted(() => {
 .grid a { display: grid; justify-items: center; gap: 8px; min-height: 80px; align-content: start; color: var(--color-ink); font-size: var(--text-xs); font-weight: 500; text-align: center; text-decoration: none; }
 .grid .ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: var(--color-accent-soft); color: var(--color-accent); transition: transform var(--dur-micro) var(--ease-out); }
 .grid a:active .ic { transform: scale(0.9); }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
+.row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 20px; }
+.row .lg { font: 600 0.75rem var(--font-display); color: var(--color-accent); }
 .row button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 14px; border: 1px solid var(--color-rule-2); background: var(--color-paper); color: var(--color-ink); font: 500 var(--text-sm) var(--font-display); cursor: pointer; }
 
 .sheet-enter-active, .sheet-leave-active { transition: background-color 260ms var(--ease-out); }
